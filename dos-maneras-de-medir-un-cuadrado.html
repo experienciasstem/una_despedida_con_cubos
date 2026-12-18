@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dos maneras de medir un cuadrado · Animación · Experiencias STEM+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&display=swap">
+<style>
+  :root{--azul-osc:#1D3343;--azul:#035C80;--amarillo:#FFCD02;--turq:#8DE2D6;--rosa:#a3245e;--rosa-bg:#fde8f1;--gris:#e9edf1;--gris2:#f4f6f8;--celeste:#e3f0f6}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:transparent;font-family:"Archivo",Arial,sans-serif;color:var(--azul-osc)}
+  .card{max-width:1240px;margin:0 auto;border:2px solid var(--azul-osc);border-radius:14px;overflow:hidden;background:#fff}
+  header{background:var(--azul-osc);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:16px 26px;gap:12px}
+  header h1{font-size:27px;margin:0;font-weight:700}
+  .dots{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;white-space:nowrap}
+  .dot{width:15px;height:15px;border-radius:50%;border:2px solid #fff}
+  .dot.on{background:var(--amarillo);border-color:var(--amarillo)}
+  .dot.ok{background:#fff}
+  .body{display:grid;grid-template-columns:48% 52%;min-height:560px}
+  .izq{background:var(--gris2);border-right:1px solid var(--gris);display:flex;align-items:center;justify-content:center;padding:20px}
+  .izq svg{width:100%;max-width:460px;height:auto}
+  .der{padding:26px 32px;display:flex;flex-direction:column}
+  .etq{display:inline-block;font-size:15px;font-weight:700;border-radius:20px;padding:4px 13px;margin-bottom:10px;align-self:flex-start}
+  .etq.p{color:var(--rosa);background:var(--rosa-bg)}
+  .etq.a{color:var(--azul);background:var(--celeste)}
+  .etq.i{color:var(--azul-osc);background:#fff4c2}
+  h2{font-size:27px;margin:0 0 14px}
+  .txt{font-size:20px;line-height:1.45;margin:0 0 14px}
+  .cuenta{font-size:24px;font-weight:700;min-height:36px;margin:6px 0 10px}
+  .formula{display:none;border-radius:10px;padding:14px 18px;font-size:22px;margin-top:6px}
+  .formula.show{display:block;animation:fade .5s ease}
+  .formula.p{background:var(--rosa-bg);border-left:6px solid var(--rosa)}
+  .formula.a{background:var(--celeste);border-left:6px solid var(--azul)}
+  .formula b{font-size:26px}
+  .comp{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:4px}
+  .comp div{border-radius:10px;padding:14px 16px;font-size:18px;line-height:1.4}
+  .comp .p{background:var(--rosa-bg);border-left:6px solid var(--rosa)}
+  .comp .a{background:var(--celeste);border-left:6px solid var(--azul)}
+  .comp b{display:block;font-size:20px;margin-bottom:4px}
+  nav{margin-top:auto;padding-top:20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .btn{font:inherit;font-weight:700;font-size:17px;border-radius:10px;padding:10px 20px;cursor:pointer;border:2px solid var(--azul);background:#fff;color:var(--azul)}
+  .btn.pri{background:var(--azul);color:#fff}
+  .btn:disabled{opacity:.4;cursor:default}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .lado{transition:stroke .3s,stroke-width .3s}
+  .u{transition:opacity .25s}
+  @media (max-width:700px){.body{grid-template-columns:1fr}.izq{border-right:none;border-bottom:1px solid var(--gris)}.izq svg{max-width:300px}header h1{font-size:22px}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="card" role="application" aria-label="Animación Dos maneras de medir un cuadrado">
+  <header><h1>Dos maneras de medir un cuadrado</h1><div class="dots" id="dots" aria-hidden="true"></div></header>
+  <div class="body">
+    <div class="izq"><svg id="fig" viewBox="0 0 400 400" role="img" aria-label="Cuadrado de 4 cm de lado"></svg></div>
+    <div class="der">
+      <div id="panel"></div>
+      <nav>
+        <button class="btn" id="ant">← Anterior</button>
+        <button class="btn" id="rep">↻ Ver de nuevo</button>
+        <button class="btn pri" id="sig">Siguiente →</button>
+      </nav>
+    </div>
+  </div>
+</div>
+<script>
+const L=4, X0=60, Y0=60, U=70; // 4 cm de lado, cada cm = 70 px
+const fig=document.getElementById('fig'), panel=document.getElementById('panel'), dots=document.getElementById('dots');
+const ant=document.getElementById('ant'), sig=document.getElementById('sig'), rep=document.getElementById('rep');
+const reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+let paso=0, timers=[];
+const espera=ms=>new Promise(r=>timers.push(setTimeout(r,reduce?0:ms)));
+function limpiar(){timers.forEach(clearTimeout);timers=[];}
+
+function dibujar(){
+  let s='';
+  // unidades cuadradas (ocultas)
+  for(let f=0;f<L;f++)for(let c=0;c<L;c++)
+    s+=`<rect class="u" id="u${f*L+c}" x="${X0+c*U+3}" y="${Y0+f*U+3}" width="${U-6}" height="${U-6}" rx="4" fill="${(f+c)%2?'#8DE2D6':'#bfeee7'}" opacity="0"/>`;
+  // cuadrícula suave
+  for(let k=1;k<L;k++){
+    s+=`<line x1="${X0+k*U}" y1="${Y0}" x2="${X0+k*U}" y2="${Y0+L*U}" stroke="#cfd8e0" stroke-width="1.5" stroke-dasharray="4 5"/>`;
+    s+=`<line x1="${X0}" y1="${Y0+k*U}" x2="${X0+L*U}" y2="${Y0+k*U}" stroke="#cfd8e0" stroke-width="1.5" stroke-dasharray="4 5"/>`;
+  }
+  const W=L*U, pts=[[X0,Y0,X0+W,Y0],[X0+W,Y0,X0+W,Y0+W],[X0+W,Y0+W,X0,Y0+W],[X0,Y0+W,X0,Y0]];
+  pts.forEach((p,k)=>{s+=`<line class="lado" id="l${k}" x1="${p[0]}" y1="${p[1]}" x2="${p[2]}" y2="${p[3]}" stroke="#1D3343" stroke-width="4" stroke-linecap="round"/>`;});
+  // etiquetas de los lados (ocultas)
+  const et=[[X0+W/2,Y0-16],[X0+W+30,Y0+W/2+6],[X0+W/2,Y0+W+32],[X0-30,Y0+W/2+6]];
+  et.forEach((e,k)=>{s+=`<text id="e${k}" x="${e[0]}" y="${e[1]}" text-anchor="middle" font-size="20" font-weight="700" fill="#a3245e" opacity="0">4 cm</text>`;});
+  s+=`<text id="cm2" x="${X0+U/2}" y="${Y0+U/2+6}" text-anchor="middle" font-size="15" font-weight="700" fill="#035C80" opacity="0">1 cm²</text>`;
+  fig.innerHTML=s;
+}
+const $=id=>document.getElementById(id);
+function lado(k,on){const l=$('l'+k);l.setAttribute('stroke',on?'#a3245e':'#1D3343');l.setAttribute('stroke-width',on?'9':'4');}
+
+const pasos=[
+ {tag:['i','El cuadrado'],tit:'Un cuadrado de 4 cm de lado',
+  txt:'Esta es una de las caras de un cubo. Tiene forma de cuadrado: sus cuatro lados miden lo mismo, 4 cm cada uno. Podemos medirlo de dos maneras: midiendo su <b>contorno</b> o midiendo su <b>superficie</b>.',
+  run:async()=>{for(let k=0;k<4;k++){await espera(450);$('e'+k).setAttribute('opacity',1);}}},
+ {tag:['p','Primera manera: el perímetro'],tit:'Recorremos el contorno',
+  txt:'El <b>perímetro</b> es la medida del contorno de la figura. Para obtenerlo, sumamos la medida de sus cuatro lados.',
+  formula:['p','<b>P = 4 × lado</b><br>P = 4 × 4 cm = <b>16 cm</b>'],
+  run:async()=>{const c=$('cuenta');let suma=[];for(let k=0;k<4;k++){$('e'+k).setAttribute('opacity',1);}
+    for(let k=0;k<4;k++){await espera(800);lado(k,true);suma.push('4 cm');c.textContent=suma.join(' + ')+(k===3?' = 16 cm':'');}
+    await espera(700);$('f').classList.add('show');}},
+ {tag:['a','Segunda manera: el área'],tit:'Cubrimos la superficie',
+  txt:'El <b>área</b> es la medida de la superficie que ocupa la figura. Para obtenerla, contamos cuántos cuadraditos de 1 cm de lado (1 cm²) la cubren.',
+  formula:['a','<b>A = lado × lado</b><br>A = 4 cm × 4 cm = <b>16 cm²</b>'],
+  run:async()=>{const c=$('cuenta');await espera(400);$('cm2').setAttribute('opacity',1);
+    for(let n=0;n<L*L;n++){await espera(n===0?300:230);$('u'+n).setAttribute('opacity',1);c.textContent=(n+1)+' cm²';if(n===0){await espera(700);$('cm2').setAttribute('opacity',0);}}
+    await espera(600);c.textContent='4 filas de 4 cuadraditos = 16 cm²';await espera(700);$('f').classList.add('show');}},
+ {tag:['i','Comparamos'],tit:'Dos medidas distintas',
+  txt:'El mismo cuadrado tiene un perímetro y un área. Son medidas diferentes y por eso se expresan con unidades diferentes.',
+  comp:true,
+  run:async()=>{for(let k=0;k<4;k++){lado(k,true);$('e'+k).setAttribute('opacity',1);}for(let n=0;n<L*L;n++)$('u'+n).setAttribute('opacity',1);}}
+];
+
+function pintarDots(){dots.innerHTML=pasos.map((p,k)=>`<span class="dot ${k===paso?'on':k<paso?'ok':''}"></span>`).join('')+`<span>&nbsp;${paso+1}/${pasos.length}</span>`;}
+function mostrar(){
+  limpiar();dibujar();pintarDots();
+  const p=pasos[paso];
+  panel.innerHTML=`<span class="etq ${p.tag[0]}">${p.tag[1]}</span><h2>${p.tit}</h2><p class="txt">${p.txt}</p>`
+   +(p.comp?`<div class="comp"><div class="p"><b>Perímetro: 16 cm</b>Mide el contorno. Se expresa en centímetros (cm).</div><div class="a"><b>Área: 16 cm²</b>Mide la superficie. Se expresa en centímetros cuadrados (cm²).</div></div>`
+     :`<div class="cuenta" id="cuenta" aria-live="polite"></div>`+(p.formula?`<div class="formula ${p.formula[0]}" id="f">${p.formula[1]}</div>`:''));
+  ant.disabled=paso===0; sig.disabled=paso===pasos.length-1;
+  p.run();
+}
+ant.onclick=()=>{if(paso>0){paso--;mostrar();}};
+sig.onclick=()=>{if(paso<pasos.length-1){paso++;mostrar();}};
+rep.onclick=()=>mostrar();
+mostrar();
+</script>
+</body>
+</html>
