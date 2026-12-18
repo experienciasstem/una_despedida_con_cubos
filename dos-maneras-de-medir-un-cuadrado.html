@@ -9,8 +9,9 @@
 <style>
   :root{--azul-osc:#1D3343;--azul:#035C80;--amarillo:#FFCD02;--turq:#8DE2D6;--rosa:#a3245e;--rosa-bg:#fde8f1;--gris:#e9edf1;--gris2:#f4f6f8;--celeste:#e3f0f6}
   *{box-sizing:border-box}
-  html,body{margin:0;padding:0;background:transparent;font-family:"Archivo",Arial,sans-serif;color:var(--azul-osc)}
-  .card{max-width:1240px;margin:0 auto;border:2px solid var(--azul-osc);border-radius:14px;overflow:hidden;background:#fff}
+  html,body{margin:0;padding:0;height:100%;background:transparent;font-family:"Archivo",Arial,sans-serif;color:var(--azul-osc)}
+  .card{width:100%;min-height:100%;margin:0;border:2px solid var(--azul-osc);border-radius:14px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+  .card>.body{flex:1}
   header{background:var(--azul-osc);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:16px 26px;gap:12px}
   header h1{font-size:27px;margin:0;font-weight:700}
   .dots{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;white-space:nowrap}
