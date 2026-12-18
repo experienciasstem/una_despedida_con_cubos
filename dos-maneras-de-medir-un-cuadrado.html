@@ -46,6 +46,8 @@
   @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
   .lado{transition:stroke .3s,stroke-width .3s}
   .u{transition:opacity .25s}
+  .btn{white-space:nowrap}
+  @media (max-width:1100px){.btn{font-size:15px;padding:10px 12px}.btn .lbl{display:none}}
   @media (max-width:700px){.body{grid-template-columns:1fr}.izq{border-right:none;border-bottom:1px solid var(--gris)}.izq svg{max-width:300px}header h1{font-size:22px}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -59,7 +61,7 @@
       <div id="panel"></div>
       <nav>
         <button class="btn" id="ant">← Anterior</button>
-        <button class="btn" id="rep">↻ Ver de nuevo</button>
+        <button class="btn" id="rep" title="Ver de nuevo" aria-label="Ver de nuevo">↻<span class="lbl"> Ver de nuevo</span></button>
         <button class="btn pri" id="sig">Siguiente →</button>
       </nav>
     </div>
