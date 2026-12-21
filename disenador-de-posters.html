@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Diseñador de pósters científicos · Experiencias STEM+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;800&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  :root{--azul-osc:#1D3343;--azul:#035C80;--amarillo:#FFCD02;--gris:#e9edf1;--gris2:#f4f6f8;--turq:#8DE2D6;--rosa:#E88BB3;--celeste:#A6D8EE;--naranja:#F7A35C;--ok:#1d7a5f}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%;background:transparent;font-family:"Archivo",Arial,sans-serif;color:var(--azul-osc)}
+  .card{width:100%;height:100%;border:2px solid var(--azul-osc);border-radius:14px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+  header.top{background:var(--azul-osc);color:#fff;padding:14px 24px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  header.top h1{font-size:25px;margin:0;font-weight:700}
+  .disenos{display:flex;gap:8px;align-items:center;font-size:15px;font-weight:700}
+  .dz{font:inherit;font-size:15px;font-weight:700;border:2px solid rgba(255,255,255,.5);background:transparent;color:#fff;border-radius:20px;padding:6px 14px;cursor:pointer;display:flex;align-items:center;gap:7px}
+  .dz i{width:14px;height:14px;border-radius:4px;display:inline-block}
+  .dz[aria-pressed="true"]{background:#fff;color:var(--azul-osc);border-color:#fff}
+  .main{flex:1;display:grid;grid-template-columns:400px 1fr;min-height:0}
+  .form{border-right:1px solid var(--gris);overflow-y:auto;padding:16px 18px;display:flex;flex-direction:column;gap:12px;background:var(--gris2)}
+  .form label.l{font-size:15px;font-weight:700;display:block;margin-bottom:4px}
+  .form input[type=text],.form textarea{font:inherit;font-size:16px;width:100%;border:2px solid var(--gris);border-radius:9px;padding:8px 10px;color:var(--azul-osc);background:#fff}
+  .form textarea{min-height:84px;resize:vertical;line-height:1.35}
+  .form input:focus,.form textarea:focus{outline:none;border-color:var(--azul)}
+  .sec{background:#fff;border:2px solid var(--gris);border-radius:12px;padding:12px}
+  .sec h3{margin:0 0 2px;font-size:17px;color:var(--azul)}
+  .sec p.h{margin:0 0 8px;font-size:14px;color:#5a6b76;line-height:1.35}
+  .mini{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+  .b{font:inherit;font-weight:700;font-size:14px;border-radius:8px;padding:6px 12px;cursor:pointer;border:2px solid var(--azul);background:#fff;color:var(--azul)}
+  .b.q{border-color:#c6d0d7;color:#5a6b76}
+  .tb{width:100%;border-collapse:collapse;margin-top:8px}
+  .tb input{font:inherit;font-size:14px;width:100%;border:1px solid var(--gris);border-radius:6px;padding:5px 6px;text-align:center}
+  .tb td{padding:2px}
+  .tb tr:first-child input{font-weight:700;background:var(--gris2)}
+  .chk{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:700}
+  .preview{overflow:auto;padding:16px;display:flex;flex-direction:column;align-items:center;gap:12px;background:#fff}
+  .acc{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .btn{font:inherit;font-weight:700;font-size:16px;border-radius:10px;padding:9px 18px;cursor:pointer;border:2px solid var(--azul);background:#fff;color:var(--azul)}
+  .btn.pri{background:var(--azul);color:#fff}
+  .msg{font-size:15px;font-weight:700;color:var(--ok);min-height:20px}
+  .escala{width:100%;display:flex;justify-content:center}
+  .escala-in{transform-origin:top left}
+  /* póster */
+  .poster{width:1200px;height:848px;background:#fff;position:relative;overflow:hidden;font-family:"Archivo",Arial,sans-serif;color:var(--azul-osc);display:flex;flex-direction:column}
+  .poster .cab{padding:26px 40px 20px}
+  .poster .tit{font-size:46px;font-weight:800;margin:0;line-height:1.1}
+  .poster .eqp{font-size:21px;margin-top:8px;font-weight:500}
+  .poster .grid{flex:1;display:grid;gap:18px;padding:0 40px 30px;min-height:0}
+  .poster .s{border-radius:16px;padding:16px 20px;display:flex;flex-direction:column;min-height:0;overflow:hidden}
+  .poster .s h2{margin:0 0 8px;font-size:22px;font-weight:800}
+  .poster .s .tx{font-size:17px;line-height:1.38;white-space:pre-wrap;word-wrap:break-word}
+  .poster .s .ph{margin-top:10px;flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+  .poster .s img{max-width:100%;max-height:100%;border-radius:10px;object-fit:contain}
+  .poster table.pt{border-collapse:collapse;margin-top:10px;font-size:16px;background:#fff}
+  .poster table.pt td{border:2px solid var(--azul-osc);padding:5px 12px;text-align:center}
+  .poster table.pt tr:first-child td{font-weight:800}
+  .poster .vacio{color:#9aa8b2;font-style:italic}
+  .poster .pie{position:absolute;bottom:8px;right:40px;font-size:13px;color:#7b8b96}
+  /* diseño 1: clásico */
+  .poster.d1 .cab{background:var(--azul-osc);color:#fff}
+  .poster.d1 .grid{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;padding-top:22px}
+  .poster.d1 .s{border:3px solid var(--azul)}
+  .poster.d1 .s h2{color:var(--azul)}
+  /* diseño 2: colores */
+  .poster.d2{background:#fffdf3}
+  .poster.d2 .cab{background:var(--turq)}
+  .poster.d2 .grid{grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;padding-top:22px}
+  .poster.d2 .s:nth-child(1){background:#FFF1B3}.poster.d2 .s:nth-child(2){background:#FBDDEA}
+  .poster.d2 .s:nth-child(3){background:#D6F4EF}.poster.d2 .s:nth-child(4){background:#DCEFF8}
+  /* diseño 3: columnas */
+  .poster.d3 .cab{border-bottom:8px solid var(--amarillo);margin:0 40px 22px;padding:26px 0 16px}
+  .poster.d3 .grid{grid-template-columns:repeat(4,1fr)}
+  .poster.d3 .s{background:var(--gris2);border-top:8px solid var(--azul)}
+  .poster.d3 .s:nth-child(2){border-top-color:var(--rosa)}.poster.d3 .s:nth-child(3){border-top-color:var(--turq)}.poster.d3 .s:nth-child(4){border-top-color:var(--naranja)}
+  .poster.d3 .s .tx{font-size:16px}
+  .fuera{position:fixed;left:-5000px;top:0}
+  @media print{
+    @page{size:A4 landscape;margin:8mm}
+    body *{visibility:hidden}
+    #imp,#imp *{visibility:visible}
+    #imp{position:absolute;left:0;top:0;transform:scale(.88);transform-origin:top left}
+  }
+  @media (max-width:900px){.main{grid-template-columns:1fr}.form{border-right:none;border-bottom:1px solid var(--gris);max-height:none}}
+</style>
+</head>
+<body>
+<div class="card">
+  <header class="top">
+    <h1>Diseñador de pósters científicos</h1>
+    <div class="disenos" role="group" aria-label="Elegir diseño">Diseño:
+      <button class="dz" data-d="d1" type="button"><i style="background:#035C80"></i>Clásico</button>
+      <button class="dz" data-d="d2" type="button"><i style="background:#8DE2D6"></i>Colores</button>
+      <button class="dz" data-d="d3" type="button"><i style="background:#FFCD02"></i>Columnas</button>
+    </div>
+  </header>
+  <div class="main">
+    <div class="form" id="form">
+      <div><label class="l" for="titulo">Título del póster</label><input type="text" id="titulo" placeholder="Por ejemplo: ¿Qué pasa con el perímetro y el área de nuestros cubos?"></div>
+      <div><label class="l" for="equipo">Equipo e integrantes</label><input type="text" id="equipo" placeholder="Nombre del equipo y de sus integrantes"></div>
+      <div id="secs"></div>
+    </div>
+    <div class="preview">
+      <div class="acc">
+        <button class="btn pri" id="png" type="button">Descargar imagen</button>
+        <button class="btn" id="imprimir" type="button">Imprimir o guardar en PDF</button>
+        <button class="btn" id="borrar" type="button">Empezar de nuevo</button>
+      </div>
+      <div class="msg" id="msg" role="status" aria-live="polite"></div>
+      <div class="escala" id="escala"><div class="escala-in" id="escalaIn"><div id="imp"></div></div></div>
+    </div>
+  </div>
+</div>
+<input type="file" id="archivo" accept="image/*" hidden>
+<script>
+const SECS=[
+ {k:"averiguar",t:"¿Qué queríamos averiguar?",h:"Cuenten qué querían saber sobre el perímetro y el área de las caras de los cubos, y qué predicciones hicieron al principio."},
+ {k:"estudiamos",t:"¿Cómo lo estudiamos?",h:"Cuenten qué construyeron, qué midieron y qué calcularon. Pueden sumar una foto de los cubos."},
+ {k:"encontramos",t:"¿Qué encontramos?",h:"Muestren los datos: ejemplos numéricos, una tabla o fotos del montaje.",tabla:true},
+ {k:"afirmar",t:"¿Qué podemos afirmar y por qué?",h:"Expliquen qué descubrieron sobre el perímetro, el área y la proporcionalidad, y por qué es así. ¿Se confirmaron sus predicciones?"}
+];
+const KEY="stem-despedida-cubos-poster-v1";
+const nuevo=()=>({d:"d1",titulo:"",equipo:"",s:Object.fromEntries(SECS.map(s=>[s.k,{tx:"",img:""}])),tabla:{on:false,f:[["Lado (cm)","Perímetro (cm)","Área (cm²)"],["","",""],["","",""],["","",""]]}});
+let st; try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!st||!st.s) st=nuevo();
+const $=id=>document.getElementById(id);
+const esc=s=>(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function guardar(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){$('msg').textContent='Las fotos son muy pesadas para guardarlas en esta computadora. Descarguen el póster antes de cerrar.';}}
+function formulario(){
+  $('titulo').value=st.titulo; $('equipo').value=st.equipo;
+  $('secs').innerHTML=SECS.map(s=>`<div class="sec" style="margin-bottom:12px"><h3>${s.t}</h3><p class="h">${s.h}</p>
+    <textarea data-k="${s.k}" aria-label="${s.t}">${esc(st.s[s.k].tx)}</textarea>
+    <div class="mini"><button class="b" type="button" data-foto="${s.k}">${st.s[s.k].img?'Cambiar foto':'+ Agregar foto'}</button>${st.s[s.k].img?`<button class="b q" type="button" data-quitar="${s.k}">Quitar foto</button>`:''}</div>
+    ${s.tabla?tablaForm():''}</div>`).join('');
+}
+function tablaForm(){
+  const T=st.tabla;
+  return `<div class="mini"><label class="chk"><input type="checkbox" id="tablaOn" ${T.on?'checked':''}> Incluir una tabla</label></div>
+  ${T.on?`<table class="tb">${T.f.map((r,i)=>`<tr>${r.map((c,j)=>`<td><input data-ti="${i}" data-tj="${j}" value="${esc(c)}" aria-label="Tabla fila ${i+1} columna ${j+1}"></td>`).join('')}</tr>`).join('')}</table>
+  <div class="mini"><button class="b" type="button" id="masFila">+ Fila</button>${T.f.length>2?'<button class="b q" type="button" id="menosFila">− Fila</button>':''}</div>`:''}`;
+}
+function poster(){
+  const T=st.tabla;
+  const tabla=T.on?`<table class="pt">${T.f.map(r=>`<tr>${r.map(c=>`<td>${esc(c)||'&nbsp;'}</td>`).join('')}</tr>`).join('')}</table>`:'';
+  return `<div class="poster ${st.d}" id="poster">
+    <div class="cab"><p class="tit">${esc(st.titulo)||'<span class="vacio">Título del póster</span>'}</p><div class="eqp">${esc(st.equipo)||'<span class="vacio">Equipo e integrantes</span>'}</div></div>
+    <div class="grid">${SECS.map(s=>`<div class="s"><h2>${s.t}</h2><div class="tx">${esc(st.s[s.k].tx)||'<span class="vacio">Escriban aquí…</span>'}</div>${s.tabla?tabla:''}${st.s[s.k].img?`<div class="ph"><img src="${st.s[s.k].img}" alt=""></div>`:''}</div>`).join('')}</div>
+    <div class="pie">Una despedida con cubos a todo color · Experiencias STEM+</div></div>`;
+}
+function vista(){
+  $('imp').innerHTML=poster();
+  document.querySelectorAll('.dz').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===st.d));
+  escalar();
+}
+function escalar(){const w=$('escala').clientWidth; const k=Math.min(1,w/1200); $('escalaIn').style.transform=`scale(${k})`; $('escala').style.height=(848*k)+'px';}
+window.addEventListener('resize',escalar);
+document.querySelectorAll('.dz').forEach(b=>b.onclick=()=>{st.d=b.dataset.d;guardar();vista();});
+$('titulo').oninput=e=>{st.titulo=e.target.value;guardar();vista();};
+$('equipo').oninput=e=>{st.equipo=e.target.value;guardar();vista();};
+$('form').addEventListener('input',e=>{const el=e.target;
+  if(el.dataset.k){st.s[el.dataset.k].tx=el.value;guardar();vista();}
+  if(el.dataset.ti!==undefined){st.tabla.f[+el.dataset.ti][+el.dataset.tj]=el.value;guardar();vista();}});
+let destino=null;
+$('form').addEventListener('click',e=>{const el=e.target;
+  if(el.dataset.foto){destino=el.dataset.foto;$('archivo').value='';$('archivo').click();}
+  if(el.dataset.quitar){st.s[el.dataset.quitar].img="";guardar();formulario();vista();}
+  if(el.id==='masFila'&&st.tabla.f.length<8){st.tabla.f.push(["","",""]);guardar();formulario();vista();}
+  if(el.id==='menosFila'){st.tabla.f.pop();guardar();formulario();vista();}});
+$('form').addEventListener('change',e=>{if(e.target.id==='tablaOn'){st.tabla.on=e.target.checked;guardar();formulario();vista();}});
+$('archivo').onchange=e=>{const f=e.target.files[0]; if(!f||!destino) return;
+  const r=new FileReader(); r.onload=()=>{const im=new Image(); im.onload=()=>{const m=900,k=Math.min(1,m/Math.max(im.width,im.height)); const c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); st.s[destino].img=c.toDataURL('image/jpeg',.82); guardar(); formulario(); vista();}; im.src=r.result;}; r.readAsDataURL(f);};
+$('png').onclick=async()=>{
+  const m=$('msg'); if(typeof html2canvas!=='function'){m.textContent='No se pudo preparar la imagen. Prueben con "Imprimir o guardar en PDF".';return;}
+  m.textContent='Preparando la imagen…';
+  const tmp=document.createElement('div'); tmp.className='fuera'; tmp.innerHTML=poster(); document.body.appendChild(tmp);
+  try{const cv=await html2canvas(tmp.firstElementChild,{scale:2,backgroundColor:null,useCORS:true});
+    const a=document.createElement('a'); a.download='poster-'+(st.equipo||'equipo').trim().replace(/[^a-z0-9áéíóúñ]+/gi,'-').toLowerCase()+'.png'; a.href=cv.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove();
+    m.textContent='Listo. Busquen el archivo en las descargas de la computadora.';}
+  catch(err){m.textContent='No se pudo descargar la imagen. Prueben con "Imprimir o guardar en PDF".';}
+  finally{tmp.remove();}
+};
+$('imprimir').onclick=()=>{const k=$('escalaIn').style.transform; $('escalaIn').style.transform='none'; window.print(); $('escalaIn').style.transform=k;};
+$('borrar').onclick=()=>{st=nuevo();guardar();formulario();vista();$('msg').textContent='';};
+formulario(); vista();
+</script>
+</body>
+</html>
