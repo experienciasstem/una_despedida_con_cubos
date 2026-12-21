@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plan de tareas del equipo · Experiencias STEM+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&display=swap">
+<style>
+  :root{--azul-osc:#1D3343;--azul:#035C80;--amarillo:#FFCD02;--gris:#e9edf1;--gris2:#f4f6f8;--ok:#1d7a5f;--ok-bg:#e6f4ee;--celeste:#e3f0f6;--turq:#8DE2D6}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%;background:transparent;font-family:"Archivo",Arial,sans-serif;color:var(--azul-osc)}
+  .card{width:100%;min-height:100%;border:2px solid var(--azul-osc);border-radius:14px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+  header{background:var(--azul-osc);color:#fff;padding:16px 26px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+  header h1{font-size:27px;margin:0;font-weight:700}
+  .prog{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;white-space:nowrap}
+  .barra{width:150px;height:12px;border-radius:8px;background:rgba(255,255,255,.25);overflow:hidden}
+  .barra i{display:block;height:100%;width:0;background:var(--amarillo);transition:width .3s}
+  .body{padding:20px 26px 22px;display:flex;flex-direction:column;gap:14px}
+  .intro{font-size:19px;line-height:1.4;margin:0}
+  .eq{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700}
+  .eq input{font:inherit;font-weight:500;font-size:18px;border:2px solid var(--gris);border-radius:10px;padding:7px 12px;flex:1;max-width:420px;color:var(--azul-osc)}
+  table{border-collapse:separate;border-spacing:0;width:100%;font-size:18px;border:2px solid var(--gris);border-radius:12px;overflow:hidden}
+  th{background:var(--azul);color:#fff;font-size:16px;font-weight:700;padding:10px 12px;text-align:left}
+  th.c{text-align:center;width:110px}
+  td{border-top:1px solid var(--gris);padding:8px 12px;vertical-align:middle}
+  td.c{text-align:center}
+  td.tarea{font-weight:500;width:44%}
+  tr.hecha td{background:var(--ok-bg)}
+  tr.hecha td.tarea span{text-decoration:line-through;color:#4b6170}
+  input.txt{font:inherit;font-size:17px;width:100%;border:2px solid var(--gris);border-radius:9px;padding:7px 10px;color:var(--azul-osc);background:#fff}
+  input.txt:focus{outline:none;border-color:var(--azul)}
+  input.chk{width:26px;height:26px;accent-color:var(--ok);cursor:pointer}
+  .quitar{font:inherit;font-size:20px;line-height:1;border:none;background:none;color:#8a99a4;cursor:pointer;padding:2px 6px;margin-left:6px}
+  .quitar:hover{color:#b3261e}
+  .tarea-row{display:flex;align-items:center;gap:6px}
+  .acc{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+  .acc .der{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{font:inherit;font-weight:700;font-size:17px;border-radius:10px;padding:10px 20px;cursor:pointer;border:2px solid var(--azul);background:#fff;color:var(--azul);white-space:nowrap}
+  .btn.pri{background:var(--azul);color:#fff}
+  .msg{font-size:17px;font-weight:700;color:var(--ok);display:none}
+  .pie{display:none}
+  @media (max-width:760px){header{flex-direction:column;align-items:flex-start}header h1{font-size:22px}table{font-size:16px}.btn{padding:10px 12px;font-size:15px}td.tarea{width:auto}}
+  @media print{
+    @page{size:A4 portrait;margin:14mm}
+    .card{border:none}.acc,.quitar,.msg{display:none!important}
+    header{background:none;color:var(--azul-osc);padding:0 0 6px;border-bottom:2px solid var(--azul-osc)}
+    .barra{background:var(--gris);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    th{background:var(--turq)!important;color:var(--azul-osc);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    input.txt,.eq input{border:1px solid #9aa8b2}
+    .pie{display:block;font-size:12px;color:#5a6b76}
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <header>
+    <h1>Plan de tareas del equipo</h1>
+    <div class="prog"><span id="cuenta">0 de 5 tareas hechas</span><div class="barra" aria-hidden="true"><i id="barra"></i></div></div>
+  </header>
+  <div class="body">
+    <p class="intro">Escriban quién se ocupa de cada tarea y márquenla cuando esté hecha. Pueden agregar las tareas que necesiten.</p>
+    <label class="eq">Equipo: <input id="equipo" type="text" placeholder="Nombre del equipo"></label>
+    <table>
+      <thead><tr><th>Tarea</th><th>Responsables</th><th class="c">Hecha</th></tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+    <div class="acc">
+      <button class="btn" id="agregar" type="button">+ Agregar tarea</button>
+      <span class="msg" id="msg" role="status" aria-live="polite"></span>
+      <div class="der">
+        <button class="btn" id="borrar" type="button">Borrar todo</button>
+        <button class="btn pri" id="imprimir" type="button">Descargar o imprimir</button>
+      </div>
+    </div>
+    <p class="pie">Experiencias STEM+ · Una despedida con cubos a todo color · Desafío 5</p>
+  </div>
+</div>
+<script>
+const BASE=["Conseguir las hojas cuadradas de cada tamaño","Preparar los materiales","Plegar los módulos","Ensamblar los cubos","Preparar el montaje de la decoración"];
+const KEY="stem-despedida-cubos-plan-v1";
+let st;
+try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!st||!Array.isArray(st.tareas)) st={equipo:"",tareas:BASE.map(t=>({t,r:"",h:false,base:true}))};
+const $=id=>document.getElementById(id);
+function guardar(){try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]))}
+function progreso(){
+  const tot=st.tareas.length, h=st.tareas.filter(x=>x.h).length;
+  $('cuenta').textContent=`${h} de ${tot} tareas hechas`;
+  $('barra').style.width=(tot?h/tot*100:0)+'%';
+  const m=$('msg'); if(tot&&h===tot){m.textContent='¡Terminaron todas las tareas!';m.style.display='block';}else m.style.display='none';
+}
+function pintar(){
+  $('equipo').value=st.equipo;
+  $('tb').innerHTML=st.tareas.map((x,i)=>`<tr class="${x.h?'hecha':''}">
+    <td class="tarea">${x.base?`<span>${esc(x.t)}</span>`:`<div class="tarea-row"><input class="txt" data-i="${i}" data-k="t" value="${esc(x.t)}" placeholder="Nueva tarea" aria-label="Nombre de la tarea"><button class="quitar" data-q="${i}" type="button" aria-label="Quitar tarea">×</button></div>`}</td>
+    <td><input class="txt" data-i="${i}" data-k="r" value="${esc(x.r)}" placeholder="Nombres" aria-label="Responsables de ${esc(x.t||'la tarea')}"></td>
+    <td class="c"><input class="chk" type="checkbox" data-i="${i}" ${x.h?'checked':''} aria-label="Tarea hecha"></td></tr>`).join('');
+  progreso();
+}
+$('tb').addEventListener('input',e=>{const el=e.target,i=+el.dataset.i;if(el.classList.contains('txt')){st.tareas[i][el.dataset.k]=el.value;guardar();}});
+$('tb').addEventListener('change',e=>{const el=e.target;if(el.classList.contains('chk')){const i=+el.dataset.i;st.tareas[i].h=el.checked;el.closest('tr').classList.toggle('hecha',el.checked);guardar();progreso();}});
+$('tb').addEventListener('click',e=>{const q=e.target.dataset.q;if(q!==undefined){st.tareas.splice(+q,1);guardar();pintar();}});
+$('equipo').addEventListener('input',e=>{st.equipo=e.target.value;guardar();});
+$('agregar').onclick=()=>{st.tareas.push({t:"",r:"",h:false,base:false});guardar();pintar();const ins=[...document.querySelectorAll('input[data-k="t"]')];ins[ins.length-1].focus();};
+$('borrar').onclick=()=>{st={equipo:"",tareas:BASE.map(t=>({t,r:"",h:false,base:true}))};guardar();pintar();};
+$('imprimir').onclick=()=>window.print();
+pintar();
+</script>
+</body>
+</html>
