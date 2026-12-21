@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Proporcional o no? · Actividad interactiva · Experiencias STEM+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&display=swap">
+<style>
+  :root{--azul-osc:#1D3343;--azul:#035C80;--amarillo:#FFCD02;--gris:#e9edf1;--gris2:#f4f6f8;--ok:#1d7a5f;--ok-bg:#e6f4ee;--no:#b3261e;--no-bg:#fdecea;--celeste:#e3f0f6;--rosa:#a3245e}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%;background:transparent;font-family:"Archivo",Arial,sans-serif;color:var(--azul-osc)}
+  .card{width:100%;min-height:100%;border:2px solid var(--azul-osc);border-radius:14px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+  #app{flex:1;display:flex;flex-direction:column}
+  header{background:var(--azul-osc);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:16px 26px;gap:12px}
+  header h1{font-size:27px;margin:0;font-weight:700}
+  .dots{display:flex;align-items:center;gap:8px;font-size:16px;font-weight:700;white-space:nowrap}
+  .dot{width:15px;height:15px;border-radius:50%;border:2px solid #fff}
+  .dot.on{background:var(--amarillo);border-color:var(--amarillo)}
+  .dot.ok{background:#fff}
+  .body{flex:1;display:grid;grid-template-columns:38% 62%;min-height:560px}
+  .izq{background:var(--gris2);border-right:1px solid var(--gris);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;gap:14px}
+  .izq .caso{font-size:19px;line-height:1.4;font-weight:500;margin:0;max-width:420px}
+  .tv{border-collapse:collapse;font-size:20px;background:#fff;border-radius:10px;overflow:hidden;box-shadow:0 0 0 2px var(--gris)}
+  .tv th,.tv td{padding:9px 18px;border-bottom:1px solid var(--gris);text-align:center}
+  .tv th{background:var(--azul);color:#fff;font-size:17px}
+  .tv tr:last-child td{border-bottom:none}
+  .der{padding:24px 30px;display:flex;flex-direction:column}
+  .nivel{display:inline-block;font-size:15px;font-weight:700;color:var(--azul);background:var(--celeste);border-radius:20px;padding:4px 13px;margin-bottom:10px;align-self:flex-start}
+  h2{font-size:25px;margin:0 0 18px}
+  .ops{display:flex;flex-direction:column;gap:12px}
+  .op{display:flex;align-items:center;gap:12px;text-align:left;width:100%;font:inherit;font-size:19px;color:var(--azul-osc);background:#fff;border:2px solid var(--gris);border-radius:12px;padding:13px 18px;cursor:pointer}
+  .op:hover:not(:disabled){border-color:var(--azul)}
+  .op .l{flex:0 0 36px;height:36px;border-radius:50%;background:var(--azul);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center}
+  .op.mal{border-color:var(--no);background:var(--no-bg)}
+  .op.bien{border-color:var(--ok);background:var(--ok-bg)}
+  .op:disabled{cursor:default}
+  .fb{margin-top:16px;border-radius:8px;padding:12px 16px;font-size:17px;line-height:1.4;display:none}
+  .fb b{display:block;margin-bottom:3px}
+  .fb.si{display:block;background:var(--ok-bg);border-left:5px solid var(--ok)}
+  .fb.no{display:block;background:#fff8d6;border-left:5px solid var(--amarillo)}
+  nav{margin-top:auto;padding-top:20px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+  nav span{font-weight:700;font-size:17px}
+  .btn{font:inherit;font-weight:700;font-size:17px;border-radius:10px;padding:10px 20px;cursor:pointer;border:2px solid var(--azul);background:#fff;color:var(--azul);white-space:nowrap}
+  .btn.pri{background:var(--azul);color:#fff}
+  .btn:disabled{opacity:.4;cursor:default}
+  .final{flex:1;text-align:center;padding:30px 20px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .final h2{margin:0}
+  .final .pts{font-size:62px;font-weight:700;color:var(--azul);margin:6px 0}
+  .final p{font-size:20px;max-width:760px;margin:8px auto}
+  .final .regla{background:var(--celeste);border-left:6px solid var(--azul);border-radius:8px;padding:14px 18px;text-align:left;font-size:19px;line-height:1.45;max-width:760px;margin:14px auto 18px}
+  @media (max-width:760px){.body{grid-template-columns:1fr}.izq{border-right:none;border-bottom:1px solid var(--gris)}header h1{font-size:22px}.btn{padding:10px 12px;font-size:15px}}
+</style>
+</head>
+<body>
+<div class="card" role="application" aria-label="Actividad ¿Proporcional o no?">
+  <header><h1>¿Proporcional o no?</h1><div class="dots" id="dots" aria-hidden="true"></div></header>
+  <div id="app"></div>
+</div>
+<script>
+const tabla=(c1,c2,filas)=>`<table class="tv"><thead><tr><th>${c1}</th><th>${c2}</th></tr></thead><tbody>${filas.map(f=>`<tr><td>${f[0]}</td><td>${f[1]}</td></tr>`).join('')}</tbody></table>`;
+const casos=[
+ {nivel:"Caso 1",caso:"Para la decoración, cada cubo de origami necesita 6 hojas cuadradas.",
+  tabla:tabla("Cubos","Hojas",[[1,6],[2,12],[5,30]]),
+  q:"¿La cantidad de cubos y la cantidad de hojas son directamente proporcionales?",
+  ops:["Sí. Si la cantidad de cubos se multiplica por un número, la cantidad de hojas se multiplica por ese mismo número.","No, porque la cantidad de hojas crece mucho más rápido que la de cubos.","No, porque 30 no es el doble de 12."],ok:0,
+  si:"Cada cubo lleva siempre 6 hojas. Si se duplica la cantidad de cubos, se duplica la de hojas; si se quintuplica, también se quintuplica: de 1 cubo a 5 cubos y de 6 hojas a 30 hojas.",
+  no:"Fíjense en qué número multiplica a la cantidad de cubos de una fila a otra. ¿La cantidad de hojas se multiplica por ese mismo número?"},
+ {nivel:"Caso 2",caso:"Estos son el lado y el perímetro de tres cuadrados.",
+  tabla:tabla("Lado","Perímetro",[["2 cm","8 cm"],["4 cm","16 cm"],["8 cm","32 cm"]]),
+  q:"¿La longitud del lado y el perímetro son directamente proporcionales?",
+  ops:["No, porque el perímetro siempre es mayor que el lado.","Sí. Cuando el lado se duplica, el perímetro también se duplica, porque siempre es 4 veces el lado.","Solo cuando el lado mide menos de 4 cm."],ok:1,
+  si:"El perímetro siempre es 4 × lado. Por eso, si el lado se multiplica por 2, el perímetro también se multiplica por 2: de 2 cm a 4 cm de lado, de 8 cm a 16 cm de perímetro.",
+  no:"Que una medida sea más grande que otra no decide si son proporcionales. Miren por cuánto se multiplica el lado y por cuánto se multiplica el perímetro."},
+ {nivel:"Caso 3",caso:"Estos son el lado y el área de los mismos tres cuadrados.",
+  tabla:tabla("Lado","Área",[["2 cm","4 cm²"],["4 cm","16 cm²"],["8 cm","64 cm²"]]),
+  q:"¿La longitud del lado y el área son directamente proporcionales?",
+  ops:["Sí, porque cuando el lado aumenta, el área también aumenta.","Sí, porque el área se calcula a partir del lado.","No. Cuando el lado se duplica, el área no se duplica: queda multiplicada por 4."],ok:2,
+  si:"Las dos medidas aumentan juntas, pero no por el mismo número. Si el lado pasa de 2 cm a 4 cm (×2), el área pasa de 4 cm² a 16 cm² (×4). Por eso no hay proporcionalidad directa.",
+  no:"Que las dos aumenten no alcanza. Calculen por cuánto se multiplica el lado de una fila a la siguiente y por cuánto se multiplica el área. ¿Es el mismo número?"},
+ {nivel:"Caso 4",caso:"Un equipo tarda 10 minutos en preparar la mesa y, después, 5 minutos en plegar cada módulo.",
+  tabla:tabla("Módulos","Minutos en total",[[1,15],[2,20],[4,30]]),
+  q:"¿La cantidad de módulos y el tiempo total son directamente proporcionales?",
+  ops:["No. Si se duplica la cantidad de módulos, el tiempo total no se duplica, porque siempre se suman los 10 minutos de preparación.","Sí, porque cuantos más módulos pliegan, más minutos tardan.","Sí, porque cada módulo lleva siempre 5 minutos."],ok:0,
+  si:"Con 1 módulo tardan 15 minutos, pero con 2 módulos no tardan 30 sino 20. Los 10 minutos de preparación se suman una sola vez, así que el tiempo total no se multiplica por el mismo número que los módulos.",
+  no:"Comparen 1 módulo y 2 módulos: la cantidad se duplicó. ¿El tiempo total también se duplicó? Revisen la tabla."}
+];
+let i=0, estado=casos.map(()=>({intentos:0,resuelta:false,primera:false,elegida:null}));
+const app=document.getElementById('app'), dots=document.getElementById('dots');
+const L="ABC";
+function pintarDots(fin){dots.innerHTML=casos.map((p,k)=>`<span class="dot ${!fin&&k===i?'on':estado[k].resuelta?'ok':''}"></span>`).join('')+`<span>&nbsp;${fin?casos.length:i+1}/${casos.length}</span>`;}
+function render(){
+  const p=casos[i], e=estado[i];
+  pintarDots(false);
+  app.innerHTML=`<div class="body"><div class="izq"><p class="caso">${p.caso}</p>${p.tabla}</div>
+  <div class="der"><span class="nivel">${p.nivel}</span><h2>${p.q}</h2>
+  <div class="ops" role="group" aria-label="Opciones">${p.ops.map((o,k)=>`<button class="op" data-k="${k}"><span class="l">${L[k]}</span><span>${o}</span></button>`).join('')}</div>
+  <div class="fb" id="fb" role="status" aria-live="polite"></div>
+  <nav><button class="btn" id="ant" ${i===0?'disabled':''}>← Anterior</button><span>Caso ${i+1} de ${casos.length}</span>
+  <button class="btn pri" id="sig" ${e.resuelta?'':'disabled'}>${i===casos.length-1?'Ver resultado':'Siguiente →'}</button></nav></div></div>`;
+  app.querySelectorAll('.op').forEach(b=>b.onclick=()=>elegir(+b.dataset.k));
+  document.getElementById('ant').onclick=()=>{i--;render();};
+  document.getElementById('sig').onclick=()=>{if(i<casos.length-1){i++;render();}else final();};
+  if(e.resuelta) marcar(e.elegida);
+}
+function marcar(k){
+  const p=casos[i], fb=document.getElementById('fb');
+  const bs=app.querySelectorAll('.op');
+  if(k===p.ok){bs.forEach(b=>b.disabled=true);bs[k].classList.add('bien');fb.className='fb si';fb.innerHTML=`<b>¡Muy bien!</b>${p.si}`;document.getElementById('sig').disabled=false;}
+  else{bs[k].classList.add('mal');bs[k].disabled=true;fb.className='fb no';fb.innerHTML=`<b>Todavía no.</b>${p.no}`;}
+}
+function elegir(k){
+  const p=casos[i], e=estado[i];
+  if(e.resuelta) return;
+  e.intentos++;
+  if(k===p.ok){e.resuelta=true;e.elegida=k;if(e.intentos===1)e.primera=true;}
+  marcar(k);
+}
+function final(){
+  pintarDots(true);
+  const pts=estado.filter(e=>e.primera).length, n=casos.length;
+  const msg=pts===n?"¡Excelente! Resolvieron todos los casos en el primer intento.":pts>=n-1?"¡Muy bien! Casi todos los casos salieron en el primer intento.":"Lograron resolverlo. Pueden volver a intentarlo para mejorar su puntaje.";
+  app.innerHTML=`<div class="final"><h2>Resultado</h2><div class="pts">${pts} / ${n}</div>
+  <p>Casos resueltos en el primer intento. ${msg}</p>
+  <div class="regla">Dos cantidades son <b>directamente proporcionales</b> cuando, al multiplicar una por un número, la otra se multiplica por <b>ese mismo número</b>. No alcanza con que las dos aumenten juntas.</div>
+  <button class="btn pri" id="otra">Volver a intentarlo</button></div>`;
+  document.getElementById('otra').onclick=()=>{i=0;estado=casos.map(()=>({intentos:0,resuelta:false,primera:false,elegida:null}));render();};
+}
+render();
+</script>
+</body>
+</html>
