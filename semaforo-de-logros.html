@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Semáforo de logros · Experiencias STEM+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&display=swap">
+<style>
+  :root{--azul-osc:#1D3343;--azul:#035C80;--amarillo:#FFCD02;--gris:#e9edf1;--gris2:#f4f6f8;--turq:#8DE2D6;
+        --verde:#2e9e5b;--verde-bg:#e6f4ec;--amar:#f2b705;--amar-bg:#fff6d6;--rojo:#d64541;--rojo-bg:#fdeaea}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:transparent;font-family:"Archivo",Arial,sans-serif;color:var(--azul-osc)}
+  .card{width:100%;border:2px solid var(--azul-osc);border-radius:14px;overflow:hidden;background:#fff}
+  header{background:var(--azul-osc);color:#fff;padding:16px 26px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+  header h1{font-size:27px;margin:0;font-weight:700}
+  .prog{display:flex;align-items:center;gap:10px;font-size:16px;font-weight:700;white-space:nowrap}
+  .barra{width:150px;height:12px;border-radius:8px;background:rgba(255,255,255,.25);overflow:hidden}
+  .barra i{display:block;height:100%;width:0;background:var(--amarillo);transition:width .3s}
+  .body{padding:20px 26px 24px;display:flex;flex-direction:column;gap:16px}
+  .intro{font-size:19px;line-height:1.45;margin:0}
+  .leyenda{display:flex;gap:18px;flex-wrap:wrap;font-size:17px;background:var(--gris2);border-radius:12px;padding:10px 16px}
+  .leyenda span{display:flex;align-items:center;gap:8px}
+  .dot{width:20px;height:20px;border-radius:50%;display:inline-block;flex:none}
+  .dot.v{background:var(--verde)}.dot.a{background:var(--amar)}.dot.r{background:var(--rojo)}
+  .nombre{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700}
+  .nombre input{font:inherit;font-weight:500;font-size:18px;border:2px solid var(--gris);border-radius:10px;padding:7px 12px;flex:1;max-width:420px;color:var(--azul-osc)}
+  .nombre input:focus{outline:none;border-color:var(--azul)}
+  ol.items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:10px}
+  .item{display:flex;align-items:center;gap:16px;border:2px solid var(--gris);border-radius:12px;padding:12px 16px;transition:background .2s,border-color .2s}
+  .item.v{background:var(--verde-bg);border-color:#b7dfc8}.item.a{background:var(--amar-bg);border-color:#f3dc8a}.item.r{background:var(--rojo-bg);border-color:#f1bcbc}
+  .item .txt{flex:1;font-size:18px;line-height:1.35}
+  .tag{display:inline-block;font-size:13px;font-weight:700;color:var(--azul);background:#e3f0f6;border-radius:20px;padding:2px 10px;margin-bottom:4px}
+  .luces{display:flex;gap:8px;background:var(--azul-osc);border-radius:30px;padding:6px 10px;flex:none}
+  .luz{width:38px;height:38px;border-radius:50%;border:3px solid transparent;cursor:pointer;opacity:.35;transition:opacity .15s,transform .15s;padding:0}
+  .luz:hover{opacity:.7}
+  .luz.v{background:var(--verde)}.luz.a{background:var(--amar)}.luz.r{background:var(--rojo)}
+  .luz.on{opacity:1;border-color:#fff;transform:scale(1.08)}
+  .luz:focus-visible{outline:3px solid var(--amarillo);outline-offset:2px}
+  .acc{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+  .acc .der{display:flex;gap:10px;flex-wrap:wrap}
+  .btn{font:inherit;font-weight:700;font-size:17px;border-radius:10px;padding:10px 20px;cursor:pointer;border:2px solid var(--azul);background:#fff;color:var(--azul);white-space:nowrap}
+  .btn.pri{background:var(--azul);color:#fff}
+  .btn[disabled]{opacity:.45;cursor:not-allowed}
+  .aviso{font-size:16px;color:#5a6b76}
+  #resultados{display:none;flex-direction:column;gap:14px}
+  #resultados h2{font-size:23px;margin:0}
+  .grupo{border-radius:12px;padding:14px 18px}
+  .grupo h3{margin:0 0 8px;font-size:19px;display:flex;align-items:center;gap:10px}
+  .grupo ul{margin:0;padding-left:22px;font-size:17px;line-height:1.45}
+  .grupo li{margin-bottom:6px}
+  .grupo li small{display:block;color:#4b6170;font-size:15.5px}
+  .grupo.v{background:var(--verde-bg)}.grupo.a{background:var(--amar-bg)}.grupo.r{background:var(--rojo-bg)}
+  .cierre{font-size:18px;line-height:1.45;margin:0;background:var(--gris2);border-radius:12px;padding:12px 16px}
+  .pie{display:none}
+  @media (max-width:760px){header h1{font-size:22px}.item{flex-direction:column;align-items:flex-start}.btn{padding:10px 12px;font-size:15px}}
+  @media print{
+    @page{size:A4 portrait;margin:14mm}
+    .card{border:none}
+    .acc,.aviso,.leyenda,#vistaItems .luces{display:none!important}
+    header{background:none;color:var(--azul-osc);padding:0 0 6px;border-bottom:2px solid var(--azul-osc)}
+    .barra{display:none}
+    .item,.grupo,.dot{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .item{break-inside:avoid}
+    .luces{background:none;padding:0}.luz{opacity:.2}.luz.on{opacity:1;border-color:var(--azul-osc)}
+    .luz,.luces{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .nombre input{border:1px solid #9aa8b2}
+    .pie{display:block;font-size:12px;color:#5a6b76}
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <header>
+    <h1>Semáforo de logros</h1>
+    <div class="prog"><span id="cuenta">0 de 10 respondidas</span><div class="barra" aria-hidden="true"><i id="barra"></i></div></div>
+  </header>
+  <div class="body">
+    <p class="intro">Leé cada afirmación y elegí el color que mejor muestra cómo realizaste esa parte del trabajo. Es para vos: no lleva nota, así que respondé con sinceridad.</p>
+    <div class="leyenda" aria-label="Qué significa cada color">
+      <span><i class="dot v"></i>Pude hacerlo sin ayuda.</span>
+      <span><i class="dot a"></i>Pude hacerlo con ayuda.</span>
+      <span><i class="dot r"></i>Todavía necesito ayuda.</span>
+    </div>
+    <label class="nombre">Mi nombre <input id="nombre" type="text" placeholder="Escribí tu nombre" autocomplete="off"></label>
+    <ol class="items" id="vistaItems"></ol>
+    <div class="acc">
+      <span class="aviso" id="aviso">Respondé todas las afirmaciones para ver tus resultados.</span>
+      <div class="der">
+        <button class="btn" id="borrar" type="button">Empezar de nuevo</button>
+        <button class="btn pri" id="ver" type="button" disabled>Ver mis resultados</button>
+      </div>
+    </div>
+    <section id="resultados" aria-live="polite">
+      <h2>Mis resultados</h2>
+      <div class="grupo v" id="gV"><h3><i class="dot v"></i>Mis logros</h3><ul></ul></div>
+      <div class="grupo a" id="gA"><h3><i class="dot a"></i>Lo puedo seguir mejorando</h3><ul></ul></div>
+      <div class="grupo r" id="gR"><h3><i class="dot r"></i>Necesito más ayuda</h3><ul></ul></div>
+      <p class="cierre" id="cierre"></p>
+      <div class="acc"><span></span><div class="der"><button class="btn pri" id="imprimir" type="button">Imprimir o guardar en PDF</button></div></div>
+    </section>
+    <div class="pie">Una despedida con cubos a todo color · Experiencias STEM+</div>
+  </div>
+</div>
+<script>
+const ITEMS=[
+ {d:"Desafío 1",t:"Construí cubos de origami siguiendo los pasos del procedimiento.",p:"Volvé a mirar el video del cubo y practicá un módulo, paso a paso."},
+ {d:"Desafío 2",t:"Medí los lados de las caras de los cubos con la regla y anoté la unidad correcta.",p:"Practicá medir desde el cero de la regla y anotar siempre la unidad (cm)."},
+ {d:"Desafío 2",t:"Calculé el perímetro y el área de un cuadrado.",p:"Repasá las fórmulas: perímetro = 4 × lado y área = lado × lado."},
+ {d:"Desafío 2",t:"Puedo explicar la diferencia entre perímetro y área, y por qué se miden en cm y en cm².",p:"Volvé a ver la animación \u201cDos maneras de medir un cuadrado\u201d."},
+ {d:"Desafío 3",t:"Descubrí qué pasa con el perímetro y el área cuando el lado de un cuadrado se duplica o se reduce a la mitad.",p:"Probá otra vez el simulador con lados de 4 cm y 8 cm y compará los resultados."},
+ {d:"Desafío 4",t:"Puedo reconocer si una relación es de proporcionalidad directa y dar un ejemplo.",p:"Revisá la tabla de cubos y hojas: ¿qué pasa con las hojas si se duplican los cubos?"},
+ {d:"Desafío 5",t:"Usé los cálculos para saber cuántas hojas y cuánta superficie de papel necesitaba la decoración.",p:"Repasá la tabla \u201cCalculamos los materiales\u201d y la multiplicación por 6 hojas."},
+ {d:"Todos los desafíos",t:"Registré mis mediciones, cálculos y conclusiones en la bitácora.",p:"Revisá tu bitácora y completá lo que falte con ayuda de tu equipo."},
+ {d:"Desafío 6",t:"Escribí textos claros para el póster y justifiqué las conclusiones con datos.",p:"Agregá un ejemplo numérico a cada conclusión del póster."},
+ {d:"Todos los desafíos",t:"Trabajé en equipo: compartí mis ideas y escuché las de mis compañeros.",p:"En el próximo trabajo en equipo, proponé una idea y preguntá la opinión de los demás."}
+];
+const KEY="stem-despedida-cubos-semaforo-v1";
+const NOMBRES={v:"Pude hacerlo sin ayuda",a:"Pude hacerlo con ayuda",r:"Todavía necesito ayuda"};
+let st={nombre:"",resp:{}};
+try{const s=JSON.parse(localStorage.getItem(KEY)||"null"); if(s&&s.resp) st=s;}catch(e){}
+const guardar=()=>{try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){}};
+const ol=document.getElementById("vistaItems");
+ITEMS.forEach((it,i)=>{
+  const li=document.createElement("li"); li.className="item"; li.id="it"+i;
+  li.innerHTML='<div class="txt"><span class="tag">'+it.d+'</span><br>'+it.t+'</div><div class="luces" role="radiogroup" aria-label="'+it.t.replace(/"/g,"")+'"></div>';
+  const luces=li.querySelector(".luces");
+  ["v","a","r"].forEach(c=>{const b=document.createElement("button"); b.type="button"; b.className="luz "+c; b.setAttribute("role","radio"); b.setAttribute("aria-label",NOMBRES[c]); b.title=NOMBRES[c];
+    b.onclick=()=>{st.resp[i]=c; guardar(); pintar();}; luces.appendChild(b);});
+  ol.appendChild(li);
+});
+const nombre=document.getElementById("nombre"); nombre.value=st.nombre||""; nombre.oninput=()=>{st.nombre=nombre.value; guardar();};
+function pintar(){
+  let n=0;
+  ITEMS.forEach((it,i)=>{const li=document.getElementById("it"+i); const r=st.resp[i]; li.className="item"+(r?" "+r:""); if(r) n++;
+    li.querySelectorAll(".luz").forEach(b=>{const on=b.classList.contains(r); b.classList.toggle("on",on); b.setAttribute("aria-checked",on?"true":"false");});});
+  document.getElementById("cuenta").textContent=n+" de "+ITEMS.length+" respondidas";
+  document.getElementById("barra").style.width=(n/ITEMS.length*100)+"%";
+  const listo=n===ITEMS.length; document.getElementById("ver").disabled=!listo;
+  document.getElementById("aviso").textContent=listo?"¡Listo! Ya podés ver tus resultados.":"Respondé todas las afirmaciones para ver tus resultados.";
+}
+function resultados(){
+  const g={v:[],a:[],r:[]};
+  ITEMS.forEach((it,i)=>{const r=st.resp[i]; if(r) g[r].push(it);});
+  const fill=(id,arr,conTip)=>{const box=document.getElementById(id); box.style.display=arr.length?"block":"none"; box.querySelector("ul").innerHTML=arr.map(it=>"<li>"+it.t+(conTip?"<small>Te puede ayudar: "+it.p+"</small>":"")+"</li>").join("");};
+  fill("gV",g.v,false); fill("gA",g.a,true); fill("gR",g.r,true);
+  let c;
+  if(!g.a.length&&!g.r.length) c="¡Felicitaciones! Lograste todo sin ayuda. Podés ayudar a algún compañero que lo necesite.";
+  else if(g.r.length) c="Lo que marcaste en rojo es un buen punto de partida para pedir ayuda. Contale a tu docente en qué te gustaría seguir practicando.";
+  else c="Vas muy bien. Con un poco más de práctica, lo que marcaste en amarillo también va a quedar en verde.";
+  document.getElementById("cierre").textContent=c;
+  const sec=document.getElementById("resultados"); sec.style.display="flex"; sec.scrollIntoView({behavior:"smooth",block:"start"});
+}
+document.getElementById("ver").onclick=resultados;
+document.getElementById("imprimir").onclick=()=>window.print();
+document.getElementById("borrar").onclick=()=>{if(!confirm("¿Querés borrar tus respuestas y empezar de nuevo?"))return; st={nombre:"",resp:{}}; guardar(); nombre.value=""; document.getElementById("resultados").style.display="none"; pintar();};
+pintar();
+if(Object.keys(st.resp).length===ITEMS.length) resultados();
+</script>
+</body>
+</html>
