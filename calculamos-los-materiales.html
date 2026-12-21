@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculamos los materiales necesarios · Experiencias STEM+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&display=swap">
+<style>
+  :root{--azul-osc:#1D3343;--azul:#035C80;--amarillo:#FFCD02;--gris:#e9edf1;--gris2:#f4f6f8;--ok:#1d7a5f;--ok-bg:#e6f4ee;--no:#b3261e;--no-bg:#fdecea;--celeste:#e3f0f6;--turq:#8DE2D6}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%;background:transparent;font-family:"Archivo",Arial,sans-serif;color:var(--azul-osc)}
+  .card{width:100%;min-height:100%;border:2px solid var(--azul-osc);border-radius:14px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+  header{background:var(--azul-osc);color:#fff;padding:16px 26px}
+  header h1{font-size:27px;margin:0;font-weight:700}
+  .body{padding:20px 26px 22px;display:flex;flex-direction:column;gap:14px}
+  .intro{font-size:19px;line-height:1.4;margin:0}
+  .eq{display:flex;align-items:center;gap:10px;font-size:18px;font-weight:700}
+  .eq input{font:inherit;font-weight:500;font-size:18px;border:2px solid var(--gris);border-radius:10px;padding:7px 12px;flex:1;max-width:420px;color:var(--azul-osc)}
+  .wrap{overflow-x:auto}
+  table{border-collapse:separate;border-spacing:0;width:100%;font-size:18px;border:2px solid var(--gris);border-radius:12px;overflow:hidden}
+  th{background:var(--azul);color:#fff;font-size:16px;font-weight:700;padding:10px 8px;line-height:1.25}
+  td{border-top:1px solid var(--gris);padding:8px;text-align:center}
+  td.t{font-weight:700;text-align:left;padding-left:14px;white-space:nowrap}
+  td.t small{display:block;font-weight:500;font-size:15px;color:#5a6b76}
+  td.fijo{font-weight:700;font-size:20px;color:var(--azul)}
+  td.nada{background:var(--gris2);color:#9aa8b2}
+  tr.tot td{background:var(--celeste);font-weight:700}
+  tr.tot td.nada{background:#d7e8f0}
+  input.n{font:inherit;font-size:19px;width:100%;max-width:130px;text-align:center;border:2px solid var(--gris);border-radius:9px;padding:7px 4px;color:var(--azul-osc);background:#fff}
+  input.n:focus{outline:none;border-color:var(--azul)}
+  input.n.bien{border-color:var(--ok);background:var(--ok-bg)}
+  input.n.mal{border-color:var(--no);background:var(--no-bg)}
+  .fb{border-radius:8px;padding:12px 16px;font-size:17px;line-height:1.45;display:none}
+  .fb.si{display:block;background:var(--ok-bg);border-left:5px solid var(--ok)}
+  .fb.no{display:block;background:#fff8d6;border-left:5px solid var(--amarillo)}
+  .fb ul{margin:6px 0 0;padding-left:20px}
+  .acc{display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end}
+  .btn{font:inherit;font-weight:700;font-size:17px;border-radius:10px;padding:10px 20px;cursor:pointer;border:2px solid var(--azul);background:#fff;color:var(--azul);white-space:nowrap}
+  .btn.pri{background:var(--azul);color:#fff}
+  .pie{display:none}
+  @media (max-width:760px){header h1{font-size:22px}table{font-size:16px}th{font-size:14px}.btn{padding:10px 12px;font-size:15px}}
+  @media print{
+    @page{size:A4 landscape;margin:14mm}
+    .card{border:none}.acc,.fb{display:none!important}
+    header{background:none;color:var(--azul-osc);padding:0 0 6px;border-bottom:2px solid var(--azul-osc)}
+    th{background:var(--turq)!important;color:var(--azul-osc);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    input.n,.eq input{border:1px solid #9aa8b2;background:#fff!important}
+    .pie{display:block;font-size:12px;color:#5a6b76}
+  }
+</style>
+</head>
+<body>
+<div class="card">
+  <header><h1>Calculamos los materiales necesarios</h1></header>
+  <div class="body">
+    <p class="intro">Completen la tabla a partir del diseño de su equipo. Después, toquen <b>Comprobar</b> para revisar los cálculos.</p>
+    <label class="eq">Equipo: <input id="equipo" type="text" placeholder="Nombre del equipo"></label>
+    <div class="wrap">
+    <table>
+      <thead><tr>
+        <th>Tamaño del cubo</th><th>Cantidad de cubos</th><th>Hojas por cubo</th><th>Total de hojas</th><th>Superficie de una hoja (cm²)</th><th>Superficie total de papel (cm²)</th>
+      </tr></thead>
+      <tbody id="tb"></tbody>
+    </table>
+    </div>
+    <div class="fb" id="fb" role="status" aria-live="polite"></div>
+    <div class="acc">
+      <button class="btn" id="borrar" type="button">Borrar</button>
+      <button class="btn" id="imprimir" type="button">Descargar o imprimir</button>
+      <button class="btn pri" id="comprobar" type="button">Comprobar</button>
+    </div>
+    <p class="pie">Experiencias STEM+ · Una despedida con cubos a todo color · Desafío 5</p>
+  </div>
+</div>
+<script>
+const filas=[{k:"g",n:"Grande",m:"20 × 20 cm",lado:20},{k:"m",n:"Mediano",m:"15 × 15 cm",lado:15},{k:"p",n:"Pequeño",m:"10 × 10 cm",lado:10}];
+const tb=document.getElementById('tb');
+const inp=(id,lab)=>`<input class="n" id="${id}" inputmode="numeric" autocomplete="off" aria-label="${lab}">`;
+filas.forEach(f=>{
+  tb.insertAdjacentHTML('beforeend',`<tr><td class="t">${f.n}<small>${f.m}</small></td>
+  <td>${inp(f.k+'c','Cantidad de cubos '+f.n)}</td><td class="fijo">6</td>
+  <td>${inp(f.k+'h','Total de hojas '+f.n)}</td><td>${inp(f.k+'s','Superficie de una hoja '+f.n)}</td><td>${inp(f.k+'t','Superficie total '+f.n)}</td></tr>`);
+});
+tb.insertAdjacentHTML('beforeend',`<tr class="tot"><td class="t">Total</td><td>${inp('Tc','Total de cubos')}</td><td class="nada">—</td>
+<td>${inp('Th','Total de hojas de todos los tamaños')}</td><td class="nada">—</td><td>${inp('Tt','Superficie total de papel')}</td></tr>`);
+const $=id=>document.getElementById(id);
+const num=id=>{const v=$(id).value.replace(/\./g,'').replace(',','.').trim();return v===''?null:Number(v)};
+const todos=[...document.querySelectorAll('input.n')];
+todos.forEach(i=>i.addEventListener('input',()=>{i.classList.remove('bien','mal');$('fb').className='fb';}));
+function marcar(id,ok){$(id).classList.toggle('bien',ok);$(id).classList.toggle('mal',!ok);}
+$('comprobar').onclick=()=>{
+  todos.forEach(i=>i.classList.remove('bien','mal'));
+  const pistas=new Set(); let falta=false, todoBien=true;
+  let sc=0,sh=0,st=0, filasOk=true;
+  filas.forEach(f=>{
+    const c=num(f.k+'c'),h=num(f.k+'h'),s=num(f.k+'s'),t=num(f.k+'t');
+    if(c===null){falta=true;filasOk=false;return;}
+    const eh=c*6, es=f.lado*f.lado, et=eh*es; sc+=c; sh+=eh; st+=et;
+    if(h===null||s===null||t===null) falta=true;
+    if(h!==null){const ok=h===eh;marcar(f.k+'h',ok);if(!ok){todoBien=false;pistas.add('Para el total de hojas, multipliquen la cantidad de cubos por 6.');}}
+    if(s!==null){const ok=s===es;marcar(f.k+'s',ok);if(!ok){todoBien=false;pistas.add('La superficie de una hoja es lado × lado. Por ejemplo, la hoja grande mide 20 cm × 20 cm.');}}
+    if(t!==null){const ok=(h!==null&&t===h*(s??es))||t===et;marcar(f.k+'t',ok&&t===et);if(t!==et){todoBien=false;pistas.add('La superficie total de cada tamaño es el total de hojas × la superficie de una hoja.');}}
+  });
+  if(filasOk){
+    const tc=num('Tc'),th=num('Th'),tt=num('Tt');
+    if(tc===null||th===null||tt===null) falta=true;
+    if(tc!==null){marcar('Tc',tc===sc);if(tc!==sc){todoBien=false;pistas.add('En la fila Total, sumen los resultados de los tres tamaños.');}}
+    if(th!==null){marcar('Th',th===sh);if(th!==sh){todoBien=false;pistas.add('En la fila Total, sumen los resultados de los tres tamaños.');}}
+    if(tt!==null){marcar('Tt',tt===st);if(tt!==st){todoBien=false;pistas.add('En la fila Total, sumen los resultados de los tres tamaños.');}}
+  }
+  const fb=$('fb');
+  if(!filasOk){fb.className='fb no';fb.innerHTML='<b>Primero completen la cantidad de cubos de cada tamaño.</b> Si no van a usar algún tamaño, escriban 0.';return;}
+  if(todoBien&&!falta){fb.className='fb si';fb.innerHTML=`<b>¡Los cálculos están bien!</b> Necesitan ${sh} hojas en total y ${st.toLocaleString('es-AR')} cm² de papel. Registren los resultados en sus bitácoras.`;return;}
+  let html=todoBien?'<b>Lo que completaron está bien.</b> Todavía faltan algunos casilleros.':'<b>Revisen los casilleros marcados en rojo.</b>';
+  if(pistas.size) html+='<ul>'+[...pistas].map(p=>'<li>'+p+'</li>').join('')+'</ul>';
+  fb.className='fb no'; fb.innerHTML=html;
+};
+$('borrar').onclick=()=>{todos.forEach(i=>{i.value='';i.classList.remove('bien','mal');});$('equipo').value='';$('fb').className='fb';};
+$('imprimir').onclick=()=>window.print();
+</script>
+</body>
+</html>
