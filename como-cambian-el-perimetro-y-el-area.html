@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Cómo cambian el perímetro y el área? · Simulador · Experiencias STEM+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&display=swap">
+<style>
+  :root{--azul-osc:#1D3343;--azul:#035C80;--amarillo:#FFCD02;--turq:#8DE2D6;--turq2:#bfeee7;--rosa:#a3245e;--rosa-bg:#fde8f1;--gris:#e9edf1;--gris2:#f4f6f8;--celeste:#e3f0f6}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%;background:transparent;font-family:"Archivo",Arial,sans-serif;color:var(--azul-osc)}
+  .card{width:100%;min-height:100%;border:2px solid var(--azul-osc);border-radius:14px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+  header{background:var(--azul-osc);color:#fff;padding:16px 26px}
+  header h1{font-size:27px;margin:0;font-weight:700}
+  .body{flex:1;display:grid;grid-template-columns:46% 54%;min-height:560px}
+  .izq{background:var(--gris2);border-right:1px solid var(--gris);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px}
+  .izq svg{width:100%;max-width:460px;height:auto}
+  .ver{display:flex;gap:18px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+  .ver label{display:flex;align-items:center;gap:7px;font-size:17px;font-weight:500;cursor:pointer}
+  .ver input{width:20px;height:20px;accent-color:var(--azul);cursor:pointer}
+  .der{padding:22px 30px;display:flex;flex-direction:column;gap:14px}
+  .ctrl{background:#fff4c2;border-radius:12px;padding:14px 18px}
+  .ctrl .fila{display:flex;align-items:center;gap:14px}
+  .ctrl .tit{font-size:19px;font-weight:700;margin-bottom:8px}
+  .ctrl .tit span{font-size:26px}
+  .bt{font:inherit;font-weight:700;font-size:24px;width:46px;height:46px;flex:none;border-radius:10px;border:2px solid var(--azul);background:#fff;color:var(--azul);cursor:pointer;line-height:1}
+  .bt:disabled{opacity:.35;cursor:default}
+  input[type=range]{flex:1;accent-color:var(--azul);height:28px;cursor:pointer}
+  .esc{display:flex;justify-content:space-between;font-size:14px;margin:2px 60px 0}
+  .res{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .r{border-radius:12px;padding:14px 16px}
+  .r.p{background:var(--rosa-bg);border-left:6px solid var(--rosa)}
+  .r.a{background:var(--celeste);border-left:6px solid var(--azul)}
+  .r .n{font-size:18px;font-weight:700;margin-bottom:4px}
+  .r.p .n{color:var(--rosa)} .r.a .n{color:var(--azul)}
+  .r .f{font-size:18px;line-height:1.4}
+  .r .v{font-size:32px;font-weight:700;margin-top:4px}
+  .r .v.pop{animation:pop .35s ease}
+  .reg{display:flex;flex-direction:column;gap:8px}
+  .reg .cab{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .reg h2{font-size:19px;margin:0}
+  .btn{font:inherit;font-weight:700;font-size:16px;border-radius:10px;padding:9px 16px;cursor:pointer;border:2px solid var(--azul);background:#fff;color:var(--azul);white-space:nowrap}
+  .btn.pri{background:var(--azul);color:#fff}
+  .btn:disabled{opacity:.4;cursor:default}
+  table{width:100%;border-collapse:collapse;font-size:17px}
+  th,td{padding:6px 10px;text-align:center;border-bottom:1px solid var(--gris)}
+  th{background:var(--gris2);font-weight:700}
+  th.p{color:var(--rosa)} th.a{color:var(--azul)}
+  tr.nuevo td{animation:fade .5s ease;background:#fffbe6}
+  .vacio{font-size:16px;color:#5b6b78;padding:8px 2px}
+  .acc{display:flex;gap:10px}
+  .aviso{font-size:15px;color:#5b6b78;min-height:20px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  @keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+  @keyframes fade{from{opacity:0}to{opacity:1}}
+  #cuad,#celdas rect,#borde{transition:all .35s ease}
+  @media (max-width:1000px){.der{padding:18px}.r .v{font-size:27px}.r .f{font-size:16px}}
+  @media (max-width:720px){.body{grid-template-columns:1fr}.izq{border-right:none;border-bottom:1px solid var(--gris)}.izq svg{max-width:300px}header h1{font-size:22px}.res{grid-template-columns:1fr}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="card">
+  <header><h1>¿Cómo cambian el perímetro y el área?</h1></header>
+  <div class="body">
+    <div class="izq">
+      <svg id="fig" viewBox="0 0 440 420" role="img" aria-label="Cuadrado"></svg>
+      <div class="ver">
+        <label><input type="checkbox" id="vP" checked> Ver el perímetro</label>
+        <label><input type="checkbox" id="vA" checked> Ver los cm²</label>
+      </div>
+    </div>
+    <div class="der">
+      <div class="ctrl">
+        <div class="tit">Longitud del lado: <span id="tl">4 cm</span></div>
+        <div class="fila">
+          <button class="bt" id="menos" aria-label="Achicar el lado 1 cm">−</button>
+          <input type="range" id="lado" min="1" max="10" step="1" value="4" aria-label="Longitud del lado del cuadrado en centímetros">
+          <button class="bt" id="mas" aria-label="Agrandar el lado 1 cm">+</button>
+        </div>
+        <div class="esc" aria-hidden="true"><span>1 cm</span><span>10 cm</span></div>
+      </div>
+      <div class="res" aria-live="polite">
+        <div class="r p"><div class="n">Perímetro</div><div class="f" id="fP"></div><div class="v" id="vPer"></div></div>
+        <div class="r a"><div class="n">Área</div><div class="f" id="fA"></div><div class="v" id="vAre"></div></div>
+      </div>
+      <div class="reg">
+        <div class="cab">
+          <h2>Registro de pruebas</h2>
+          <div class="acc">
+            <button class="btn pri" id="anotar">Anotar en la tabla</button>
+            <button class="btn" id="borrar">Borrar</button>
+          </div>
+        </div>
+        <div id="tabla"></div>
+        <div class="aviso" id="aviso" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const MAX=10, U=36, X0=70, BASE=392; // cada cm = 36 px; el cuadrado crece desde la esquina inferior izquierda
+const $=id=>document.getElementById(id);
+const fig=$('fig'), rango=$('lado');
+let L=4, filas=[], ultimo=null;
+
+function dibujar(){
+  const W=L*U, x=X0, y=BASE-W;
+  let s='';
+  // cuadrícula de fondo (hasta 10 cm)
+  for(let k=0;k<=MAX;k++){
+    s+=`<line x1="${X0+k*U}" y1="${BASE-MAX*U}" x2="${X0+k*U}" y2="${BASE}" stroke="#dde4ea" stroke-width="1"/>`;
+    s+=`<line x1="${X0}" y1="${BASE-k*U}" x2="${X0+MAX*U}" y2="${BASE-k*U}" stroke="#dde4ea" stroke-width="1"/>`;
+  }
+  // cuadraditos de 1 cm²
+  s+='<g id="celdas" opacity="'+($('vA').checked?1:0)+'">';
+  for(let f=0;f<L;f++)for(let c=0;c<L;c++)
+    s+=`<rect x="${x+c*U+2}" y="${y+f*U+2}" width="${U-4}" height="${U-4}" rx="3" fill="${(f+c)%2?'#8DE2D6':'#bfeee7'}"/>`;
+  s+='</g>';
+  if(!$('vA').checked) s+=`<rect x="${x}" y="${y}" width="${W}" height="${W}" fill="#ffffff"/>`;
+  // contorno
+  const verP=$('vP').checked;
+  s+=`<rect id="borde" x="${x}" y="${y}" width="${W}" height="${W}" fill="none" stroke="${verP?'#a3245e':'#1D3343'}" stroke-width="${verP?6:3}" stroke-linejoin="round"/>`;
+  // etiquetas de lado
+  s+=`<text x="${x+W/2}" y="${BASE+24}" text-anchor="middle" font-size="18" font-weight="700" fill="#1D3343">${L} cm</text>`;
+  s+=`<text x="${x-10}" y="${y+W/2+6}" text-anchor="end" font-size="18" font-weight="700" fill="#1D3343">${L} cm</text>`;
+  fig.innerHTML=s;
+  fig.setAttribute('aria-label',`Cuadrado de ${L} cm de lado, cubierto por ${L*L} cuadraditos de 1 cm²`);
+}
+
+function actualizar(anim){
+  L=+rango.value;
+  $('tl').textContent=L+' cm';
+  $('menos').disabled=L<=1; $('mas').disabled=L>=MAX;
+  rango.setAttribute('aria-valuetext',L+' centímetros');
+  $('fP').innerHTML=`P = 4 × lado<br>P = 4 × ${L} cm`;
+  $('fA').innerHTML=`A = lado × lado<br>A = ${L} cm × ${L} cm`;
+  const vp=$('vPer'), va=$('vAre');
+  vp.textContent=(4*L)+' cm'; va.innerHTML=(L*L)+' cm²';
+  if(anim){[vp,va].forEach(e=>{e.classList.remove('pop');void e.offsetWidth;e.classList.add('pop');});}
+  dibujar();
+}
+
+function tabla(){
+  const t=$('tabla');
+  if(!filas.length){t.innerHTML='<div class="vacio">Elijan una longitud y anótenla para comparar los resultados.</div>';$('borrar').disabled=true;return;}
+  $('borrar').disabled=false;
+  let h='<table><thead><tr><th>Lado</th><th class="p">Perímetro</th><th class="a">Área</th></tr></thead><tbody>';
+  filas.forEach(l=>{h+=`<tr${l===ultimo?' class="nuevo"':''}><td>${l} cm</td><td>${4*l} cm</td><td>${l*l} cm²</td></tr>`;});
+  t.innerHTML=h+'</tbody></table>';
+}
+
+rango.addEventListener('input',()=>actualizar(true));
+$('menos').onclick=()=>{rango.value=Math.max(1,L-1);actualizar(true);};
+$('mas').onclick=()=>{rango.value=Math.min(MAX,L+1);actualizar(true);};
+$('vP').onchange=dibujar; $('vA').onchange=dibujar;
+$('anotar').onclick=()=>{
+  const av=$('aviso');
+  if(filas.includes(L)){av.textContent=`El cuadrado de ${L} cm ya está en la tabla.`;ultimo=L;tabla();return;}
+  if(filas.length>=5){av.textContent='La tabla tiene lugar para 5 pruebas. Borren para empezar de nuevo.';return;}
+  filas.push(L); filas.sort((a,b)=>a-b); ultimo=L; av.textContent=`Anotaron el cuadrado de ${L} cm de lado.`; tabla();
+};
+$('borrar').onclick=()=>{filas=[];ultimo=null;$('aviso').textContent='';tabla();};
+actualizar(false); tabla();
+</script>
+</body>
+</html>
