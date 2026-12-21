@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tres cuadrados, distintas medidas · Interactivo · Experiencias STEM+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&display=swap">
+<style>
+  :root{--azul-osc:#1D3343;--azul:#035C80;--amarillo:#FFCD02;--turq:#8DE2D6;--rosa:#a3245e;--rosa-bg:#fde8f1;--gris:#e9edf1;--gris2:#f4f6f8;--celeste:#e3f0f6}
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;height:100%;background:transparent;font-family:"Archivo",Arial,sans-serif;color:var(--azul-osc)}
+  .card{width:100%;min-height:100%;border:2px solid var(--azul-osc);border-radius:14px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+  header{background:var(--azul-osc);color:#fff;padding:16px 26px}
+  header h1{font-size:27px;margin:0;font-weight:700}
+  .body{flex:1;display:grid;grid-template-columns:60% 40%;min-height:540px}
+  .izq{background:var(--gris2);border-right:1px solid var(--gris);display:flex;flex-direction:column;justify-content:center;padding:18px 20px;gap:10px}
+  .ayuda{font-size:18px;line-height:1.4;margin:0;text-align:center}
+  .ayuda .p{color:var(--rosa);font-weight:700} .ayuda .a{color:var(--azul);font-weight:700}
+  .izq svg{width:100%;height:auto;display:block}
+  .hit{cursor:pointer;outline:none}
+  .hit:focus-visible{outline:none}
+  .foco{fill:none;stroke:var(--amarillo);stroke-width:4;stroke-dasharray:6 5;opacity:0;pointer-events:none}
+  .hit:focus-visible + .foco,.hit:focus-visible ~ .foco{opacity:1}
+  .der{padding:22px 26px;display:flex;flex-direction:column;gap:14px}
+  .der h2{font-size:20px;margin:0}
+  table{width:100%;border-collapse:collapse;font-size:19px}
+  th,td{padding:10px 8px;text-align:center;border-bottom:1px solid var(--gris)}
+  th{background:var(--gris2);font-weight:700}
+  th.p{color:var(--rosa)} th.a{color:var(--azul)}
+  td.p.ok{color:var(--rosa);font-weight:700} td.a.ok{color:var(--azul);font-weight:700}
+  td.vacio{color:#9aa7b1}
+  td.nuevo{animation:pop .45s ease}
+  .acc{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+  .btn{font:inherit;font-weight:700;font-size:17px;border-radius:10px;padding:11px 16px;cursor:pointer;border:2px solid var(--azul);background:#fff;color:var(--azul)}
+  .btn.pri{background:var(--azul);color:#fff}
+  .aviso{font-size:16px;line-height:1.4;color:#4c5d6a;min-height:22px}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  @keyframes pop{0%{background:#fff4c2}100%{background:transparent}}
+  .borde,.relleno,.celdas,.etqP,.etqA{transition:opacity .35s ease,stroke .3s ease,stroke-width .3s ease,fill .3s ease}
+  @media (max-width:900px){.body{grid-template-columns:1fr}.izq{border-right:none;border-bottom:1px solid var(--gris)}header h1{font-size:22px}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="card">
+  <header><h1>Tres cuadrados, distintas medidas</h1></header>
+  <div class="body">
+    <div class="izq">
+      <p class="ayuda">Toquen el <span class="p">borde</span> de un cuadrado para ver su perímetro y el <span class="a">interior</span> para ver su área.</p>
+      <svg id="fig" viewBox="0 0 620 330" aria-label="Tres cuadrados de 3, 6 y 9 cm de lado"></svg>
+    </div>
+    <div class="der">
+      <h2>Tabla de medidas</h2>
+      <table>
+        <thead><tr><th>Lado</th><th class="p">Perímetro</th><th class="a">Área</th></tr></thead>
+        <tbody id="tb"></tbody>
+      </table>
+      <div class="acc">
+        <button class="btn pri" id="todos">Ver los 3 a la vez</button>
+        <button class="btn" id="reiniciar">Empezar de nuevo</button>
+      </div>
+      <div class="aviso" id="aviso" aria-live="polite"></div>
+    </div>
+  </div>
+</div>
+<script>
+const LADOS=[3,6,9], U=24, BASE=270, GAP=44;
+const $=id=>document.getElementById(id);
+const fig=$('fig');
+let est=LADOS.map(()=>({p:false,a:false})), ultimo=null;
+
+// posiciones x de cada cuadrado, centradas en el viewBox
+const anchoTotal=LADOS.reduce((s,l)=>s+l*U,0)+GAP*(LADOS.length-1);
+let xs=[], x=(620-anchoTotal)/2; LADOS.forEach(l=>{xs.push(x); x+=l*U+GAP;});
+
+function dibujar(){
+  let s='';
+  LADOS.forEach((l,i)=>{
+    const W=l*U, x=xs[i], y=BASE-W, e=est[i];
+    s+=`<g>`;
+    // interior
+    s+=`<rect class="relleno" x="${x}" y="${y}" width="${W}" height="${W}" fill="${e.a?'#e3f0f6':'#ffffff'}"/>`;
+    // cuadraditos de 1 cm²
+    s+=`<g class="celdas" opacity="${e.a?1:0}">`;
+    for(let f=0;f<l;f++)for(let c=0;c<l;c++)
+      s+=`<rect x="${x+c*U+1.5}" y="${y+f*U+1.5}" width="${U-3}" height="${U-3}" rx="2" fill="${(f+c)%2?'#8DE2D6':'#bfeee7'}"/>`;
+    s+=`</g>`;
+    // zona para tocar el interior
+    s+=`<rect class="hit" data-i="${i}" data-t="a" tabindex="0" role="button" aria-label="Interior del cuadrado de ${l} cm: ver el área" x="${x+10}" y="${y+10}" width="${W-20}" height="${W-20}" fill="transparent"/>`;
+    s+=`<rect class="foco" x="${x+12}" y="${y+12}" width="${W-24}" height="${W-24}"/>`;
+    // borde visible
+    s+=`<rect class="borde" x="${x}" y="${y}" width="${W}" height="${W}" fill="none" stroke="${e.p?'#a3245e':'#1D3343'}" stroke-width="${e.p?6:2.5}" stroke-linejoin="round" pointer-events="none"/>`;
+    // zona para tocar el borde (franja ancha e invisible)
+    s+=`<rect class="hit" data-i="${i}" data-t="p" tabindex="0" role="button" aria-label="Borde del cuadrado de ${l} cm: ver el perímetro" x="${x}" y="${y}" width="${W}" height="${W}" fill="none" stroke="transparent" stroke-width="20" pointer-events="stroke"/>`;
+    s+=`<rect class="foco" x="${x-6}" y="${y-6}" width="${W+12}" height="${W+12}"/>`;
+    // etiquetas
+    s+=`<text x="${x+W/2}" y="${BASE+26}" text-anchor="middle" font-size="18" font-weight="700" fill="#1D3343">${l} cm</text>`;
+    s+=`<text class="etqP" x="${x+W/2}" y="${y-14}" text-anchor="middle" font-size="18" font-weight="700" fill="#a3245e" opacity="${e.p?1:0}">P = ${4*l} cm</text>`;
+    s+=`<g class="etqA" opacity="${e.a?1:0}"><rect x="${x+W/2-(l===3?34:44)}" y="${y+W/2-15}" width="${l===3?68:88}" height="30" rx="8" fill="#ffffff" stroke="#035C80" stroke-width="2"/><text x="${x+W/2}" y="${y+W/2+6}" text-anchor="middle" font-size="${l===3?15:17}" font-weight="700" fill="#035C80">${l*l} cm²</text></g>`;
+    s+=`</g>`;
+  });
+  fig.innerHTML=s;
+  fig.querySelectorAll('.hit').forEach(h=>{
+    const go=()=>marcar(+h.dataset.i,h.dataset.t);
+    h.addEventListener('click',go);
+    h.addEventListener('keydown',ev=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();go();}});
+  });
+}
+
+function tabla(){
+  let h='';
+  LADOS.forEach((l,i)=>{
+    const e=est[i];
+    const nP=ultimo&&ultimo.i===i&&ultimo.t==='p', nA=ultimo&&ultimo.i===i&&ultimo.t==='a';
+    h+=`<tr><td>${l} cm</td>`+
+       `<td class="p ${e.p?'ok':'vacio'}${nP?' nuevo':''}">${e.p?(4*l)+' cm':'?'}</td>`+
+       `<td class="a ${e.a?'ok':'vacio'}${nA?' nuevo':''}">${e.a?(l*l)+' cm²':'?'}</td></tr>`;
+  });
+  $('tb').innerHTML=h;
+}
+
+function marcar(i,t,silencio){
+  est[i][t]=true; ultimo={i,t};
+  const l=LADOS[i];
+  if(!silencio) $('aviso').textContent = t==='p'
+    ? `Perímetro del cuadrado de ${l} cm: 4 × ${l} cm = ${4*l} cm.`
+    : `Área del cuadrado de ${l} cm: ${l} cm × ${l} cm = ${l*l} cm².`;
+  const foco=document.activeElement&&document.activeElement.classList.contains('hit')?{i,t}:null;
+  dibujar(); tabla();
+  if(foco){const el=fig.querySelector(`.hit[data-i="${i}"][data-t="${t}"]`); if(el) el.focus();}
+}
+
+$('todos').onclick=()=>{
+  est=LADOS.map(()=>({p:true,a:true})); ultimo=null;
+  $('aviso').textContent='Ahí están los tres cuadrados con su perímetro y su área. Compárenlos.';
+  dibujar(); tabla();
+};
+$('reiniciar').onclick=()=>{
+  est=LADOS.map(()=>({p:false,a:false})); ultimo=null; $('aviso').textContent='';
+  dibujar(); tabla();
+};
+dibujar(); tabla();
+</script>
+</body>
+</html>
