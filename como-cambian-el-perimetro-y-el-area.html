@@ -58,6 +58,29 @@
   @media (max-width:1000px){.der{padding:18px}.r .v{font-size:27px}.r .f{font-size:16px}}
   @media (max-width:720px){.body{grid-template-columns:1fr}.izq{border-right:none;border-bottom:1px solid var(--gris)}.izq svg{max-width:300px}header h1{font-size:22px}.res{grid-template-columns:1fr}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  /* Alto fijo: 500 px */
+  @media screen{.card{height:500px;min-height:0}}
+  @media screen and (min-width:761px){
+    header,header.top{padding:9px 22px}
+    header h1,header.top h1{font-size:22px}
+    .body{grid-template-columns:42% 58%;min-height:0}
+    .izq{padding:8px;min-height:0;border-bottom:none;border-right:1px solid var(--gris)}
+    .izq svg{height:390px;width:100%;max-width:none}
+    .ver{margin-top:2px}
+    .der{padding:12px 22px;gap:9px;min-height:0}
+    .ctrl{padding:8px 16px;display:grid;grid-template-columns:auto 1fr;column-gap:18px;align-items:center}
+    .ctrl .tit{margin:0;font-size:17px}.ctrl .tit span{display:inline-block;min-width:66px;font-size:22px}
+    .ctrl .fila{gap:10px}.bt{width:36px;height:36px;font-size:20px}
+    .esc{grid-column:2;margin:0 48px;font-size:14px;line-height:1}
+    .res{grid-template-columns:1fr 1fr;gap:10px}
+    .r{padding:7px 14px;display:grid;grid-template-columns:1fr auto;align-items:center}
+    .r .n{font-size:17px;margin:0;grid-column:1}
+    .r .f{font-size:16px;line-height:1.3;grid-column:1}
+    .r .v{font-size:25px;margin:0;grid-column:2;grid-row:1/3}
+    .reg{gap:5px}.reg h2{font-size:17px}.btn{padding:5px 14px}
+    table{font-size:16px}th,td{padding:3px 10px}
+    .aviso{line-height:1.2}
+  }
 </style>
 </head>
 <body>

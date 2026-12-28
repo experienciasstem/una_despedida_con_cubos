@@ -42,6 +42,12 @@
   .msg{font-size:15px;font-weight:700;color:var(--ok);min-height:20px}
   .escala{width:100%;overflow:hidden}
   .escala-in{transform-origin:top left;width:1200px}
+  .pasos{display:flex;gap:6px}
+  .paso{font:inherit;font-size:16px;font-weight:700;flex:1;border:2px solid var(--azul);background:#fff;color:var(--azul);border-radius:9px;padding:5px 4px;cursor:pointer}
+  .paso.t{flex:2}
+  .paso[aria-selected="true"]{background:var(--azul);color:#fff}
+  .paso:focus-visible{outline:3px solid var(--amarillo);outline-offset:1px}
+  [hidden]{display:none!important}
   /* póster */
   .poster{width:1200px;height:848px;background:#fff;position:relative;overflow:hidden;font-family:"Archivo",Arial,sans-serif;color:var(--azul-osc);display:flex;flex-direction:column}
   .poster .cab{padding:26px 40px 20px}
@@ -80,9 +86,28 @@
     @page{size:A4 landscape;margin:8mm}
     body *{visibility:hidden}
     #imp,#imp *{visibility:visible}
-    #imp{position:absolute;left:0;top:0;transform:scale(.88);transform-origin:top left}
+    #imp{position:absolute;left:0;top:0;zoom:.84}
+    #imp,#imp *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    html,body{height:auto}
+    .card{height:700px;border:none}
   }
   @media (max-width:900px){.main{grid-template-columns:1fr}.form{border-right:none;border-bottom:1px solid var(--gris);max-height:none}}
+  /* Alto fijo: 500 px */
+  @media screen{.card{height:500px;min-height:0}}
+  @media screen and (min-width:761px){
+    header,header.top{padding:9px 22px}
+    header h1,header.top h1{font-size:22px}
+    .main{grid-template-columns:minmax(330px,36%) 1fr;min-height:0}
+    .form{border-bottom:none;border-right:1px solid var(--gris);padding:10px 14px;gap:9px;max-height:none}
+    .sec{padding:10px 12px}.sec p.h{font-size:15px;line-height:1.3}
+    .form textarea{min-height:118px}.sec.ct textarea{min-height:58px;height:58px}
+    .preview{overflow:hidden;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) 168px;grid-template-rows:auto 1fr;gap:10px 14px;align-items:start}
+    .escala{grid-column:1;grid-row:1/3}
+    .acc{grid-column:2;grid-row:1;flex-direction:column;flex-wrap:nowrap}
+    .btn{width:100%;padding:8px 10px;line-height:1.2}
+    .msg{grid-column:2;grid-row:2;line-height:1.3}
+    .tb input{padding:3px 6px}
+  }
 </style>
 </head>
 <body>
@@ -97,8 +122,9 @@
   </header>
   <div class="main">
     <div class="form" id="form">
-      <div><label class="l" for="titulo">Título del póster</label><input type="text" id="titulo" placeholder="Por ejemplo: ¿Qué pasa con el perímetro y el área de nuestros cubos?"></div>
-      <div><label class="l" for="equipo">Equipo e integrantes</label><input type="text" id="equipo" placeholder="Nombre del equipo y de sus integrantes"></div>
+      <div class="pasos" id="pasos" role="tablist" aria-label="Partes del póster"></div>
+      <div class="cabz"><label class="l" for="titulo">Título del póster</label><input type="text" id="titulo" placeholder="Por ejemplo: ¿Qué pasa con el perímetro y el área de nuestros cubos?"></div>
+      <div class="cabz"><label class="l" for="equipo">Equipo e integrantes</label><input type="text" id="equipo" placeholder="Nombre del equipo y de sus integrantes"></div>
       <div id="secs"></div>
     </div>
     <div class="preview">
@@ -118,22 +144,26 @@ const SECS=[
  {k:"averiguar",t:"¿Qué queríamos averiguar?",h:"Cuenten qué querían saber sobre el perímetro y el área de las caras de los cubos, y qué predicciones hicieron al principio."},
  {k:"estudiamos",t:"¿Cómo lo estudiamos?",h:"Cuenten qué construyeron, qué midieron y qué calcularon. Pueden sumar una foto de los cubos."},
  {k:"encontramos",t:"¿Qué encontramos?",h:"Muestren los datos: ejemplos numéricos, una tabla o fotos del montaje.",tabla:true},
- {k:"afirmar",t:"¿Qué podemos afirmar y por qué?",h:"Expliquen qué descubrieron sobre el perímetro, el área y la proporcionalidad, y por qué es así. ¿Se confirmaron sus predicciones?"}
+ {k:"afirmar",t:"¿Qué podemos afirmar y por qué?",h:"Expliquen qué comprobaron sobre el perímetro, el área y la proporcionalidad, y por qué es así. ¿Se confirmaron sus predicciones?"}
 ];
 const KEY="stem-despedida-cubos-poster-v1";
 const nuevo=()=>({d:"d1",titulo:"",equipo:"",s:Object.fromEntries(SECS.map(s=>[s.k,{tx:"",img:""}])),tabla:{on:false,f:[["Lado (cm)","Perímetro (cm)","Área (cm²)"],["","",""],["","",""],["","",""]]}});
 let st; try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!st||!st.s) st=nuevo();
 const $=id=>document.getElementById(id);
+let paso=0; // parte del póster que se está completando
 const esc=s=>(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function guardar(){try{localStorage.setItem(KEY,JSON.stringify(st));}catch(e){$('msg').textContent='Las fotos son muy pesadas para guardarlas en esta computadora. Descarguen el póster antes de cerrar.';}}
 function formulario(){
   $('titulo').value=st.titulo; $('equipo').value=st.equipo;
-  $('secs').innerHTML=SECS.map(s=>`<div class="sec" style="margin-bottom:12px"><h3>${s.t}</h3><p class="h">${s.h}</p>
+  $('secs').innerHTML=SECS.map((s,n)=>`<div class="sec${s.tabla&&st.tabla.on?' ct':''}" ${paso===n+1?'':'hidden'}><h3>${s.t}</h3><p class="h">${s.h}</p>
     <textarea data-k="${s.k}" aria-label="${s.t}">${esc(st.s[s.k].tx)}</textarea>
     <div class="mini"><button class="b" type="button" data-foto="${s.k}">${st.s[s.k].img?'Cambiar foto':'+ Agregar foto'}</button>${st.s[s.k].img?`<button class="b q" type="button" data-quitar="${s.k}">Quitar foto</button>`:''}</div>
     ${s.tabla?tablaForm():''}</div>`).join('');
+  document.querySelectorAll('.cabz').forEach(e=>e.hidden=paso!==0);
+  $('pasos').innerHTML=['Título',...SECS.map((s,n)=>n+1)].map((t,n)=>`<button class="paso${n?'':' t'}" type="button" role="tab" data-p="${n}" aria-selected="${n===paso}" aria-label="${n?'Sección '+n+': '+SECS[n-1].t:'Título y equipo'}" title="${n?SECS[n-1].t:'Título y equipo'}">${t}</button>`).join('');
 }
+$('pasos').onclick=e=>{const b=e.target.closest('.paso'); if(!b) return; paso=+b.dataset.p; formulario(); $('pasos').children[paso].focus();};
 function tablaForm(){
   const T=st.tabla;
   return `<div class="mini"><label class="chk"><input type="checkbox" id="tablaOn" ${T.on?'checked':''}> Incluir una tabla</label></div>
@@ -153,7 +183,7 @@ function vista(){
   document.querySelectorAll('.dz').forEach(b=>b.setAttribute('aria-pressed',b.dataset.d===st.d));
   escalar();
 }
-function escalar(){const w=$('escala').clientWidth; const k=Math.min(1,w/1200); $('escalaIn').style.transform=`scale(${k})`; $('escala').style.height=(848*k)+'px';}
+function escalar(){const w=$('escala').clientWidth; const k=Math.min(1,w/1200,window.innerWidth>760?420/848:1); $('escalaIn').style.transform=`scale(${k})`; $('escala').style.height=(848*k)+'px';}
 window.addEventListener('resize',escalar);
 document.querySelectorAll('.dz').forEach(b=>b.onclick=()=>{st.d=b.dataset.d;guardar();vista();});
 $('titulo').oninput=e=>{st.titulo=e.target.value;guardar();vista();};
@@ -171,13 +201,13 @@ $('form').addEventListener('change',e=>{if(e.target.id==='tablaOn'){st.tabla.on=
 $('archivo').onchange=e=>{const f=e.target.files[0]; if(!f||!destino) return;
   const r=new FileReader(); r.onload=()=>{const im=new Image(); im.onload=()=>{const m=900,k=Math.min(1,m/Math.max(im.width,im.height)); const c=document.createElement('canvas'); c.width=Math.round(im.width*k); c.height=Math.round(im.height*k); c.getContext('2d').drawImage(im,0,0,c.width,c.height); st.s[destino].img=c.toDataURL('image/jpeg',.82); guardar(); formulario(); vista();}; im.src=r.result;}; r.readAsDataURL(f);};
 $('png').onclick=async()=>{
-  const m=$('msg'); if(typeof html2canvas!=='function'){m.textContent='No se pudo preparar la imagen. Prueben con "Imprimir o guardar en PDF".';return;}
+  const m=$('msg'); if(typeof html2canvas!=='function'){m.textContent='No se pudo preparar la imagen. Prueben con “Imprimir o guardar en PDF”.';return;}
   m.textContent='Preparando la imagen…';
   const tmp=document.createElement('div'); tmp.className='fuera'; tmp.innerHTML=poster(); document.body.appendChild(tmp);
   try{const cv=await html2canvas(tmp.firstElementChild,{scale:2,backgroundColor:null,useCORS:true});
     const a=document.createElement('a'); a.download='poster-'+(st.equipo||'equipo').trim().replace(/[^a-z0-9áéíóúñ]+/gi,'-').toLowerCase()+'.png'; a.href=cv.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove();
     m.textContent='Listo. Busquen el archivo en las descargas de la computadora.';}
-  catch(err){m.textContent='No se pudo descargar la imagen. Prueben con "Imprimir o guardar en PDF".';}
+  catch(err){m.textContent='No se pudo descargar la imagen. Prueben con “Imprimir o guardar en PDF”.';}
   finally{tmp.remove();}
 };
 $('imprimir').onclick=()=>{const k=$('escalaIn').style.transform; $('escalaIn').style.transform='none'; window.print(); $('escalaIn').style.transform=k;};

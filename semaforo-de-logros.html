@@ -53,19 +53,56 @@
   .grupo.v{background:var(--verde-bg)}.grupo.a{background:var(--amar-bg)}.grupo.r{background:var(--rojo-bg)}
   .cierre{font-size:18px;line-height:1.45;margin:0;background:var(--gris2);border-radius:12px;padding:12px 16px}
   .pie{display:none}
+  .solapas{display:flex;gap:8px;flex-wrap:wrap}
+  .solapa{font:inherit;font-weight:700;font-size:16px;display:flex;align-items:center;gap:8px;border:2px solid var(--gris);background:#fff;color:var(--azul-osc);border-radius:10px;padding:6px 14px;cursor:pointer}
+  .solapa[aria-selected="true"]{border-color:var(--azul);background:#e3f0f6}
+  .solapa:focus-visible{outline:3px solid var(--amarillo);outline-offset:1px}
+  @media screen{
+    .p0 .items,.p1 .intro,.p1 .nombre,.p2 .intro,.p2 .nombre{display:none}
+    .p1 .item:nth-child(n+6),.p2 .item:nth-child(-n+5){display:none}
+    .p3 .intro,.p3 .leyenda,.p3 .nombre,.p3 .items,.p3 .nav{display:none}
+    .body:not(.p3) #resultados{display:none!important}
+    .grupo:not(.activo){display:none!important}
+  }
   @media (max-width:760px){header h1{font-size:22px}.item{flex-direction:column;align-items:flex-start}.btn{padding:10px 12px;font-size:15px}}
   @media print{
     @page{size:A4 portrait;margin:14mm}
     .card{border:none}
-    .acc,.aviso,.leyenda,#vistaItems .luces{display:none!important}
+    .acc,.aviso,.leyenda,.solapas,#vistaItems .luces{display:none!important}
     header{background:none;color:var(--azul-osc);padding:0 0 6px;border-bottom:2px solid var(--azul-osc)}
     .barra{display:none}
     .item,.grupo,.dot{-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    .item{break-inside:avoid}
+    .item,.grupo{break-inside:avoid}
     .luces{background:none;padding:0}.luz{opacity:.2}.luz.on{opacity:1;border-color:var(--azul-osc)}
     .luz,.luces{-webkit-print-color-adjust:exact;print-color-adjust:exact}
     .nombre input{border:1px solid #9aa8b2}
     .pie{display:block;font-size:12px;color:#5a6b76}
+  }
+  /* Alto fijo: 500 px */
+  @media screen{.card{height:500px;min-height:0}}
+  @media screen and (min-width:761px){
+    header,header.top{padding:9px 22px}
+    header h1,header.top h1{font-size:22px}
+    header{flex-wrap:nowrap}
+    .card{display:flex;flex-direction:column}
+    .body{flex:1;min-height:0;padding:14px 22px;gap:12px}
+    .intro{font-size:20px}
+    .p1 .leyenda,.p2 .leyenda{font-size:16px;padding:6px 14px}
+    .p0 .leyenda{flex-direction:column;gap:14px;font-size:19px;padding:18px 22px}
+    ol.items{gap:7px}
+    .item{padding:5px 14px;min-height:58px;gap:14px}
+    .item .txt{display:flex;align-items:center;gap:14px;font-size:17px;line-height:1.25}
+    .item .txt br{display:none}
+    .tag{margin:0;font-size:14px;flex:0 0 100px;text-align:center;line-height:1.2}
+    .luces{padding:4px 10px}.luz{width:34px;height:34px}
+    .acc{margin-top:auto}.btn{font-size:16px;padding:7px 18px}
+    #resultados{flex:1;min-height:0;gap:10px}
+    #resultados .acc{margin-top:0}
+    .grupo{flex:1;min-height:0;overflow-y:auto;padding:10px 18px}
+    .grupo h3{display:none}
+    .grupo ul{columns:2;column-gap:40px;font-size:16px;line-height:1.3}.grupo li{break-inside:avoid;margin-bottom:7px}
+    .grupo li small{font-size:15px}
+    .cierre{font-size:17px;line-height:1.35;padding:9px 16px}
   }
 </style>
 </head>
@@ -75,7 +112,7 @@
     <h1>Semáforo de logros</h1>
     <div class="prog"><span id="cuenta">0 de 10 respondidas</span><div class="barra" aria-hidden="true"><i id="barra"></i></div></div>
   </header>
-  <div class="body">
+  <div class="body p0" id="cuerpo">
     <p class="intro">Leé cada afirmación y elegí el color que mejor muestra cómo realizaste esa parte del trabajo. Es para vos: no lleva nota, así que respondé con sinceridad.</p>
     <div class="leyenda" aria-label="Qué significa cada color">
       <span><i class="dot v"></i>Pude hacerlo sin ayuda.</span>
@@ -84,20 +121,22 @@
     </div>
     <label class="nombre">Mi nombre <input id="nombre" type="text" placeholder="Escribí tu nombre" autocomplete="off"></label>
     <ol class="items" id="vistaItems"></ol>
-    <div class="acc">
-      <span class="aviso" id="aviso">Respondé todas las afirmaciones para ver tus resultados.</span>
+    <div class="acc nav">
+      <button class="btn" id="ant" type="button">← Anterior</button>
+      <span class="aviso" id="aviso" role="status"></span>
       <div class="der">
-        <button class="btn" id="borrar" type="button">Empezar de nuevo</button>
+        <button class="btn pri" id="sig" type="button">Siguiente →</button>
         <button class="btn pri" id="ver" type="button" disabled>Ver mis resultados</button>
       </div>
     </div>
     <section id="resultados" aria-live="polite">
       <h2>Mis resultados</h2>
+      <div class="solapas" id="solapas" role="tablist" aria-label="Mis resultados"></div>
       <div class="grupo v" id="gV"><h3><i class="dot v"></i>Mis logros</h3><ul></ul></div>
       <div class="grupo a" id="gA"><h3><i class="dot a"></i>Lo puedo seguir mejorando</h3><ul></ul></div>
       <div class="grupo r" id="gR"><h3><i class="dot r"></i>Necesito más ayuda</h3><ul></ul></div>
       <p class="cierre" id="cierre"></p>
-      <div class="acc"><span></span><div class="der"><button class="btn pri" id="imprimir" type="button">Imprimir o guardar en PDF</button></div></div>
+      <div class="acc"><button class="btn" id="volver" type="button">← Volver a las afirmaciones</button><div class="der"><button class="btn" id="borrar" type="button">Empezar de nuevo</button><button class="btn pri" id="imprimir" type="button">Imprimir o guardar en PDF</button></div></div>
     </section>
     <div class="pie">Una despedida con cubos a todo color · Experiencias STEM+</div>
   </div>
@@ -108,7 +147,7 @@ const ITEMS=[
  {d:"Desafío 2",t:"Medí los lados de las caras de los cubos con la regla y anoté la unidad correcta.",p:"Practicá medir desde el cero de la regla y anotar siempre la unidad (cm)."},
  {d:"Desafío 2",t:"Calculé el perímetro y el área de un cuadrado.",p:"Repasá las fórmulas: perímetro = 4 × lado y área = lado × lado."},
  {d:"Desafío 2",t:"Puedo explicar la diferencia entre perímetro y área, y por qué se miden en cm y en cm².",p:"Volvé a ver la animación \u201cDos maneras de medir un cuadrado\u201d."},
- {d:"Desafío 3",t:"Descubrí qué pasa con el perímetro y el área cuando el lado de un cuadrado se duplica o se reduce a la mitad.",p:"Probá otra vez el simulador con lados de 4 cm y 8 cm y compará los resultados."},
+ {d:"Desafío 3",t:"Comprobé qué pasa con el perímetro y el área cuando el lado de un cuadrado se duplica o se reduce a la mitad.",p:"Probá otra vez el simulador con lados de 4 cm y 8 cm y compará los resultados."},
  {d:"Desafío 4",t:"Puedo reconocer si una relación es de proporcionalidad directa y dar un ejemplo.",p:"Revisá la tabla de cubos y hojas: ¿qué pasa con las hojas si se duplican los cubos?"},
  {d:"Desafío 5",t:"Usé los cálculos para saber cuántas hojas y cuánta superficie de papel necesitaba la decoración.",p:"Repasá la tabla \u201cCalculamos los materiales\u201d y la multiplicación por 6 hojas."},
  {d:"Todos los desafíos",t:"Registré mis mediciones, cálculos y conclusiones en la bitácora.",p:"Revisá tu bitácora y completá lo que falte con ayuda de tu equipo."},
@@ -137,8 +176,20 @@ function pintar(){
   document.getElementById("cuenta").textContent=n+" de "+ITEMS.length+" respondidas";
   document.getElementById("barra").style.width=(n/ITEMS.length*100)+"%";
   const listo=n===ITEMS.length; document.getElementById("ver").disabled=!listo;
-  document.getElementById("aviso").textContent=listo?"¡Listo! Ya podés ver tus resultados.":"Respondé todas las afirmaciones para ver tus resultados.";
+  const faltan=[0,1].map(p=>ITEMS.slice(p*5,p*5+5).filter((x,k)=>!st.resp[p*5+k]).length);
+  document.getElementById("aviso").textContent=pag===0?"":listo?(pag===1?"":"¡Listo! Ya podés ver tus resultados."):pag===2&&faltan[0]?"Te faltan afirmaciones en la pantalla anterior.":pag===1&&!faltan[0]?"Seguí con las otras cinco afirmaciones.":"Respondé todas las afirmaciones para ver tus resultados.";
 }
+let pag=0; // 0: inicio · 1 y 2: afirmaciones · 3: resultados
+function ir(n){pag=n; document.getElementById("cuerpo").className="body p"+n;
+  document.getElementById("ant").style.visibility=n?"visible":"hidden";
+  document.getElementById("sig").style.display=n<2?"":"none"; document.getElementById("sig").textContent=n?"Siguiente →":"Comenzar →";
+  document.getElementById("ver").style.display=n===2?"":"none"; pintar();}
+document.getElementById("ant").onclick=()=>ir(pag-1);
+document.getElementById("sig").onclick=()=>ir(pag+1);
+document.getElementById("volver").onclick=()=>ir(1);
+function solapa(k){["V","A","R"].forEach(x=>document.getElementById("g"+x).classList.toggle("activo",x===k));
+  document.querySelectorAll(".solapa").forEach(b=>b.setAttribute("aria-selected",b.dataset.g===k));}
+document.getElementById("solapas").onclick=e=>{const b=e.target.closest(".solapa"); if(b) solapa(b.dataset.g);};
 function resultados(){
   const g={v:[],a:[],r:[]};
   ITEMS.forEach((it,i)=>{const r=st.resp[i]; if(r) g[r].push(it);});
@@ -149,12 +200,15 @@ function resultados(){
   else if(g.r.length) c="Lo que marcaste en rojo es un buen punto de partida para pedir ayuda. Contale a tu docente en qué te gustaría seguir practicando.";
   else c="Vas muy bien. Con un poco más de práctica, lo que marcaste en amarillo también va a quedar en verde.";
   document.getElementById("cierre").textContent=c;
-  const sec=document.getElementById("resultados"); sec.style.display="flex"; sec.scrollIntoView({behavior:"smooth",block:"start"});
+  const sec=document.getElementById("resultados"); sec.style.display="flex";
+  const T=[["V","v","Mis logros"],["A","a","Lo puedo seguir mejorando"],["R","r","Necesito más ayuda"]].filter(x=>g[x[1]].length);
+  document.getElementById("solapas").innerHTML=T.map(x=>'<button class="solapa" type="button" role="tab" data-g="'+x[0]+'"><i class="dot '+x[1]+'"></i>'+x[2]+' ('+g[x[1]].length+')</button>').join("");
+  solapa(T[0][0]); ir(3);
 }
 document.getElementById("ver").onclick=resultados;
 document.getElementById("imprimir").onclick=()=>window.print();
-document.getElementById("borrar").onclick=()=>{if(!confirm("¿Querés borrar tus respuestas y empezar de nuevo?"))return; st={nombre:"",resp:{}}; guardar(); nombre.value=""; document.getElementById("resultados").style.display="none"; pintar();};
-pintar();
+document.getElementById("borrar").onclick=()=>{if(!confirm("¿Querés borrar tus respuestas y empezar de nuevo?"))return; st={nombre:"",resp:{}}; guardar(); nombre.value=""; document.getElementById("resultados").style.display="none"; ir(0);};
+ir(0);
 if(Object.keys(st.resp).length===ITEMS.length) resultados();
 </script>
 </body>

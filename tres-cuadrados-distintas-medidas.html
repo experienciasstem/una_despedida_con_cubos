@@ -41,6 +41,18 @@
   .borde,.relleno,.celdas,.etqP,.etqA{transition:opacity .35s ease,stroke .3s ease,stroke-width .3s ease,fill .3s ease}
   @media (max-width:900px){.body{grid-template-columns:1fr}.izq{border-right:none;border-bottom:1px solid var(--gris)}header h1{font-size:22px}}
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+  /* Alto fijo: 500 px */
+  @media screen{.card{height:500px;min-height:0}}
+  @media screen and (min-width:761px){
+    header,header.top{padding:9px 22px}
+    header h1,header.top h1{font-size:22px}
+    .body{grid-template-columns:60% 40%;min-height:0}
+    .izq{padding:10px 18px;gap:6px;min-height:0;border-bottom:none;border-right:1px solid var(--gris)}
+    .izq svg{max-height:375px}.ayuda{font-size:17px}
+    .der{padding:16px 24px;gap:12px;min-height:0}
+    table{font-size:18px}th,td{padding:9px 8px}
+    .btn{font-size:16px;padding:8px 16px}
+  }
 </style>
 </head>
 <body>
