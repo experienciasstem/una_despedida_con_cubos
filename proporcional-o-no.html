@@ -75,6 +75,47 @@
     .nivel{display:none}
     .izq .caso{font-size:18px}.tv{font-size:18px}.tv th,.tv td{padding:7px 16px}
   }
+
+  /* Rediseño: panel ilustrado */
+  .card{border-color:var(--azul-osc)}
+  .izq{background:var(--fondo,#FFF6CC);align-items:stretch;justify-content:space-between;gap:10px;text-align:left;padding:16px}
+  .dice{display:flex;align-items:center;gap:20px}
+  .dice svg{width:92px;height:92px;flex:none}
+  .izq .globo{position:relative;flex:1;margin:0;background:#fff;border:2.5px solid var(--tono);border-radius:16px;padding:12px 16px;font-size:19px;line-height:1.25;font-weight:500}
+  .globo:before{content:"";position:absolute;left:-10px;top:50%;width:16px;height:16px;margin-top:-9px;background:#fff;border-left:2.5px solid var(--tono);border-bottom:2.5px solid var(--tono);transform:rotate(45deg)}
+  .dib{position:relative;margin:0 66px 0 48px}
+  .dib table{width:100%;border-collapse:separate;border-spacing:0;table-layout:fixed;background:#fff;border:2.5px solid var(--tono);border-radius:14px;overflow:hidden}
+  .dib th{background:var(--tono);color:#fff;height:36px;font-size:18px;text-align:center}
+  .dib td{height:80px;border-top:2px solid var(--gris);padding:0 8px}
+  .dib td+td{border-left:2px solid var(--gris)}
+  .cel{display:flex;align-items:center;justify-content:center;gap:12px;font-size:23px;font-weight:700;white-space:nowrap}
+  .cel svg{flex:none;display:block}
+  .fl{position:absolute;width:48px;height:72px;opacity:0;transform:scale(.6);transition:opacity .35s,transform .35s}
+  .fl.ver{opacity:1;transform:none}
+  .fl b{position:absolute;font-size:17px;white-space:nowrap;top:50%;transform:translateY(-50%)}
+  .fl.i{left:-48px}.fl.i b{left:0}.fl.d{right:-66px;width:66px}.fl.d b{left:30px}
+  .dot{width:auto;height:auto;border:0;border-radius:0;display:block;line-height:0}.dot.on,.dot.ok{background:none}
+  .dot svg{display:block}
+  .der h2{color:var(--azul-osc)}
+  .op .l{background:var(--tono)}
+  .op:hover:not(:disabled){border-color:var(--tono)}
+  .btn:focus-visible,.op:focus-visible{outline:3px solid var(--amarillo);outline-offset:2px}
+  .final .caras{display:flex;gap:12px;justify-content:center}.final .caras svg{width:70px;height:70px}
+  @media screen and (max-width:760px){.card{height:auto;min-height:500px}.dib td{height:74px}.body{min-height:0}}
+  @media screen and (min-width:761px){
+    .body{grid-template-columns:44% 56%}
+    .der{padding:16px 24px 14px}
+    h2{font-size:23px;margin:0 0 12px}
+    .ops{flex:1 1 0;min-height:0;gap:9px}
+    .op{flex:1 1 auto;min-height:0;font-size:18px;line-height:1.2;padding:5px 14px;gap:14px}
+    .op .l{flex:0 0 38px;height:38px;font-size:19px}
+    .fb{margin-top:10px;font-size:16.5px;padding:8px 14px}
+    nav{margin-top:0;padding-top:12px}
+    .izq .globo{font-size:19px}
+    .final{background:#FFF6CC}
+    .final .caras{display:flex;gap:14px;margin-bottom:6px}.final .caras svg{width:84px;height:84px}
+  }
+  @media (prefers-reduced-motion:reduce){.fl{transition:none}}
 </style>
 </head>
 <body>
@@ -83,41 +124,63 @@
   <div id="app"></div>
 </div>
 <script>
-const tabla=(c1,c2,filas)=>`<table class="tv"><thead><tr><th>${c1}</th><th>${c2}</th></tr></thead><tbody>${filas.map(f=>`<tr><td>${f[0]}</td><td>${f[1]}</td></tr>`).join('')}</tbody></table>`;
+
+const COL=['#A3245E','#F2B705','#3FA79F','#035C80','#E8743B','#7A5BA8'];
+const cubo=(t,x=0,y=0,k=0)=>{const c=n=>COL[(n+k)%6];return `<g transform="translate(${x} ${y}) scale(${t/58})"><path d="M29 2L56 16L29 31L2 16z" fill="${c(1)}"/><path d="M2 16L29 31V60L2 45z" fill="${c(0)}"/><path d="M56 16L29 31V60L56 45z" fill="${c(2)}"/></g>`};
+const cubos=n=>{const p={1:[[0,0,44]],2:[[0,0,40],[42,0,40]],5:[[0,0,30],[32,0,30],[64,0,30],[16,33,30],[48,33,30]]}[n];const w={1:44,2:82,5:94}[n],h={1:48,2:44,5:66}[n];return `<svg width="${w}" height="${h}" aria-hidden="true">${p.map((q,i)=>cubo(q[2],q[0],q[1],i)).join('')}</svg>`};
+const hojas=n=>{const t=n<30?16:9.5,g=3,c=n<30?6:10,f=Math.ceil(n/c);return `<svg width="${c*(t+g)-g}" height="${f*(t+g)-g}" aria-hidden="true">${Array.from({length:n},(_,i)=>`<rect x="${i%c*(t+g)}" y="${Math.floor(i/c)*(t+g)}" width="${t}" height="${t}" rx="2" fill="${COL[(n<30?i:Math.floor(i/5))%6]}"/>`).join('')}</svg>`};
+const cuad=(cm,modo)=>{const u=7.5,t=cm*u,m=4,T=t+m*2;let g='';
+ if(modo==='area'){for(let a=0;a<cm;a++)for(let b=0;b<cm;b++)g+=`<rect x="${m+a*u}" y="${m+b*u}" width="${u}" height="${u}" fill="#BCE9E1" stroke="#1f7f77" stroke-width="1"/>`;}
+ else g=`<rect x="${m}" y="${m}" width="${t}" height="${t}" fill="#fff" stroke="${modo==='per'?'#A3245E':'#9fb0bd'}" stroke-width="${modo==='per'?4:1.6}"/>`;
+ if(modo==='lado')g+=`<path d="M${m} ${m+t}h${t}" stroke="#035C80" stroke-width="5"/>`;
+ return `<svg width="${T}" height="${T}" aria-hidden="true">${g}</svg>`};
+const modulos=n=>{const w=n===4?58:n*32-4;return `<svg width="${w}" height="${n===4?58:28}" aria-hidden="true">${Array.from({length:n},(_,i)=>{const x=(n===4?i%2:i)*31,y=n===4?Math.floor(i/2)*31:0,c=COL[[0,2,4,3][i]];return `<g transform="translate(${x} ${y})"><rect width="27" height="27" rx="2" fill="${c}"/><path d="M0 0L13.5 13.500L0 27zM27 0L13.5 13.500L27 27z" fill="#fff" opacity=".38"/></g>`}).join('')}</svg>`};
+const tiempo=n=>{const k=3.3;return `<svg width="${(10+n*5)*k}" height="26" aria-hidden="true"><rect width="${10*k-1.5}" height="26" rx="3" fill="#8b98a3"/><text x="${5*k}" y="18" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">10</text>${Array.from({length:n},(_,i)=>`<rect x="${(10+i*5)*k}" width="${5*k-1.5}" height="26" rx="3" fill="${COL[[0,2,4,3][i]]}"/><text x="${(12.3+i*5)*k}" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">5</text>`).join('')}</svg>`};
+let nf=0;
+function cara(bg,piel,atras,frente,ropa,extra=''){const id='c'+(nf++);return `<svg viewBox="0 0 104 104" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="52" cy="52" r="50"/></clipPath></defs><g clip-path="url(#${id})"><rect width="104" height="104" fill="${bg}"/>${atras}<path d="M14 108C14 86 32 80 52 80S90 86 90 108z" fill="${ropa}"/><path d="M43 70h18v12q-9 9-18 0z" fill="${piel}" style="filter:brightness(.92)"/><circle cx="28" cy="52" r="5" fill="${piel}"/><circle cx="76" cy="52" r="5" fill="${piel}"/><ellipse cx="52" cy="50" rx="23" ry="26" fill="${piel}"/>${frente}<circle cx="43.5" cy="52" r="2.9" fill="#2b2320"/><circle cx="60.500" cy="52" r="2.9" fill="#2b2320"/><path d="M39.5 45q4-3 8 0M56.5 45q4-3 8 0" fill="none" stroke="#2b2320" stroke-width="1.8" stroke-linecap="round"/><path d="M52 54q2.6 4-.6 5" fill="none" stroke="#00000045" stroke-width="1.7" stroke-linecap="round"/><path d="M44 63.5q8 8 16 0z" fill="#fff" stroke="#8d3b36" stroke-width="1.7" stroke-linejoin="round"/><circle cx="37" cy="60" r="3.6" fill="#e5675a55"/><circle cx="67" cy="60" r="3.6" fill="#e5675a55"/>${extra}</g></svg>`}
+const corto=c=>`<path d="M28 47C22 18 82 16 76 47C74 40 72 37 69 35C60 38 44 38 35 35C31 38 29 42 28 47z" fill="${c}"/>`;
+const CARAS=[
+ ()=>cara('#FBD5E5','#F0C29C','<path d="M26 44C20 16 84 16 78 44C80 64 86 76 80 90H24C18 76 24 64 26 44z" fill="#4a2c1d"/>','<path d="M28 50C26 22 78 20 76 50C72 40 64 34 56 32C48 40 36 42 28 50z" fill="#4a2c1d"/>','#A3245E'),
+ ()=>cara('#CFEFEA','#C98F63','',corto('#1f1a1c'),'#F2B705'),
+ ()=>cara('#D5E6F3','#E5AE82','<circle cx="19" cy="58" r="12" fill="#8a5528"/><circle cx="85" cy="58" r="12" fill="#8a5528"/><circle cx="27" cy="49" r="4" fill="#A3245E"/><circle cx="77" cy="49" r="4" fill="#A3245E"/>','<path d="M28 48C24 18 80 18 76 48C72 36 62 32 52 26C42 32 32 36 28 48z" fill="#8a5528"/>','#035C80','<g fill="none" stroke="#153244" stroke-width="2"><circle cx="43" cy="52" r="7.5"/><circle cx="61" cy="52" r="7.5"/><path d="M50.5 51h3"/></g>'),
+ ()=>cara('#FFE3CC','#EFC09A','',corto('#a8622c'),'#3FA79F')];
+const flecha=(lado,fila,txt,c)=>`<div class="fl ${lado}" style="top:${36+40+fila*82}px;color:${c}"><svg width="${lado==='i'?48:30}" height="82" style="position:absolute;${lado==='i'?'right:0':'left:0'};top:0;overflow:visible" aria-hidden="true"><path d="${lado==='i'?'M45 8C24 12 24 66 41 72':'M3 8C24 12 24 66 7 72'}" fill="none" stroke="${c}" stroke-width="3"/><path d="${lado==='i'?'M47 74l-11 3 3-11z':'M1 74l11 3-3-11z'}" fill="${c}"/></svg><b>${txt}</b></div>`;
+const tabla=(c1,c2,filas,fl)=>`<div class="dib"><table><thead><tr><th scope="col">${c1}</th><th scope="col">${c2}</th></tr></thead><tbody>${filas.map(f=>`<tr>${f.map(x=>`<td><div class="cel">${x[1]}<span>${x[0]}</span></div></td>`).join('')}</tr>`).join('')}</tbody></table>${fl.map((f,k)=>flecha('i',k,f[0],'#035C80')+flecha('d',k,f[1],f[0]===f[1]?'#035C80':'#A3245E')).join('')}</div>`;
 const casos=[
  {nivel:"Caso 1",caso:"Para la decoración, cada cubo de origami necesita 6 hojas cuadradas.",
-  tabla:tabla("Cubos","Hojas",[[1,6],[2,12],[5,30]]),
+  tabla:tabla("Cubos","Hojas",[1,2,5].map(n=>[[n,cubos(n)],[n*6,hojas(n*6)]]),[["×2","×2"]]),
   q:"¿La cantidad de cubos y la cantidad de hojas son directamente proporcionales?",
   ops:["Sí. Si la cantidad de cubos se multiplica por un número, la cantidad de hojas se multiplica por ese mismo número.","No, porque la cantidad de hojas crece mucho más rápido que la de cubos.","No, porque 30 no es el doble de 12."],ok:0,
   si:"Cada cubo lleva siempre 6 hojas. Si se duplica la cantidad de cubos, se duplica la de hojas; si se quintuplica, también se quintuplica: de 1 cubo a 5 cubos y de 6 hojas a 30 hojas.",
   no:"Fíjense en qué número multiplica a la cantidad de cubos de una fila a otra. ¿La cantidad de hojas se multiplica por ese mismo número?"},
  {nivel:"Caso 2",caso:"Estos son el lado y el perímetro de tres cuadrados.",
-  tabla:tabla("Lado","Perímetro",[["2 cm","8 cm"],["4 cm","16 cm"],["8 cm","32 cm"]]),
+  tabla:tabla("Lado","Perímetro",[2,4,8].map(n=>[[n+" cm",cuad(n,"lado")],[n*4+" cm",cuad(n,"per")]]),[["×2","×2"],["×2","×2"]]),
   q:"¿La longitud del lado y el perímetro son directamente proporcionales?",
   ops:["No, porque el perímetro siempre es mayor que el lado.","Sí. Cuando el lado se duplica, el perímetro también se duplica, porque siempre es 4 veces el lado.","Solo cuando el lado mide menos de 4 cm."],ok:1,
   si:"El perímetro siempre es 4 × lado. Por eso, si el lado se multiplica por 2, el perímetro también se multiplica por 2: de 2 cm a 4 cm de lado, de 8 cm a 16 cm de perímetro.",
   no:"Que una medida sea más grande que otra no decide si son proporcionales. Miren por cuánto se multiplica el lado y por cuánto se multiplica el perímetro."},
  {nivel:"Caso 3",caso:"Estos son el lado y el área de los mismos tres cuadrados.",
-  tabla:tabla("Lado","Área",[["2 cm","4 cm²"],["4 cm","16 cm²"],["8 cm","64 cm²"]]),
+  tabla:tabla("Lado","Área",[2,4,8].map(n=>[[n+" cm",cuad(n,"lado")],[n*n+" cm²",cuad(n,"area")]]),[["×2","×4"],["×2","×4"]]),
   q:"¿La longitud del lado y el área son directamente proporcionales?",
   ops:["Sí, porque cuando el lado aumenta, el área también aumenta.","Sí, porque el área se calcula a partir del lado.","No. Cuando el lado se duplica, el área no se duplica: queda multiplicada por 4."],ok:2,
   si:"Las dos medidas aumentan juntas, pero no por el mismo número. Si el lado pasa de 2 cm a 4 cm (×2), el área pasa de 4 cm² a 16 cm² (×4). Por eso no hay proporcionalidad directa.",
   no:"Que las dos aumenten no alcanza. Calculen por cuánto se multiplica el lado de una fila a la siguiente y por cuánto se multiplica el área. ¿Es el mismo número?"},
  {nivel:"Caso 4",caso:"Un equipo tarda 10 minutos en preparar la mesa y, después, 5 minutos en plegar cada módulo.",
-  tabla:tabla("Módulos","Minutos en total",[[1,15],[2,20],[4,30]]),
+  tabla:tabla("Módulos","Minutos en total",[1,2,4].map(n=>[[n,modulos(n)],[10+n*5,tiempo(n)]]),[["×2","no ×2"],["×2","no ×2"]]),
   q:"¿La cantidad de módulos y el tiempo total son directamente proporcionales?",
   ops:["No. Si se duplica la cantidad de módulos, el tiempo total no se duplica, porque siempre se suman los 10 minutos de preparación.","Sí, porque cuantos más módulos pliegan, más minutos tardan.","Sí, porque cada módulo lleva siempre 5 minutos."],ok:0,
   si:"Con 1 módulo tardan 15 minutos, pero con 2 módulos no tardan 30 sino 20. Los 10 minutos de preparación se suman una sola vez, así que el tiempo total no se multiplica por el mismo número que los módulos.",
   no:"Comparen 1 módulo y 2 módulos: la cantidad se duplicó. ¿El tiempo total también se duplicó? Revisen la tabla."}
 ];
+const TONO=["#A3245E","#0E6F67","#035C80","#B4511C"],FONDO=["#FDEBF3","#E2F5F2","#E3F0F6","#FFF0E2"];
 let i=0, estado=casos.map(()=>({intentos:0,resuelta:false,primera:false,elegida:null}));
 const app=document.getElementById('app'), dots=document.getElementById('dots');
 const L="ABC";
-function pintarDots(fin){dots.innerHTML=casos.map((p,k)=>`<span class="dot ${!fin&&k===i?'on':estado[k].resuelta?'ok':''}"></span>`).join('')+`<span>&nbsp;${fin?casos.length:i+1}/${casos.length}</span>`;}
+function pintarDots(fin){dots.innerHTML=casos.map((p,k)=>`<span class="dot"><svg width="28" height="30" style="opacity:${estado[k].resuelta?1:!fin&&k===i?1:.35}">${estado[k].resuelta?cubo(28,0,0,k):`<g transform="scale(.48)" fill="none" stroke="${!fin&&k===i?'#FFCD02':'#fff'}" stroke-width="4" stroke-linejoin="round"><path d="M29 2L56 16V45L29 60L2 45V16zM2 16L29 31L56 16M29 31V60"/></g>`}</svg></span>`).join('')+`<span>&nbsp;${fin?casos.length:i+1}/${casos.length}</span>`;}
 function render(){
   const p=casos[i], e=estado[i];
   pintarDots(false);
-  app.innerHTML=`<div class="body"><div class="izq"><p class="caso">${p.caso}</p>${p.tabla}</div>
+  app.innerHTML=`<div class="body" style="--tono:${TONO[i]};--fondo:${FONDO[i]}"><div class="izq"><div class="dice">${CARAS[i]()}<p class="globo">${p.caso}</p></div>${p.tabla}</div>
   <div class="der"><span class="nivel">${p.nivel}</span><h2>${p.q}</h2>
   <div class="ops" role="group" aria-label="Opciones">${p.ops.map((o,k)=>`<button class="op" data-k="${k}"><span class="l">${L[k]}</span><span>${o}</span></button>`).join('')}</div>
   <div class="fb" id="fb" role="status" aria-live="polite"></div>
@@ -131,7 +194,7 @@ function render(){
 function marcar(k){
   const p=casos[i], fb=document.getElementById('fb');
   const bs=app.querySelectorAll('.op');
-  if(k===p.ok){bs.forEach(b=>b.disabled=true);bs[k].classList.add('bien');fb.className='fb si';fb.innerHTML=`<b>¡Muy bien!</b>${p.si}`;document.getElementById('sig').disabled=false;}
+  if(k===p.ok){bs.forEach(b=>b.disabled=true);bs[k].classList.add('bien');fb.className='fb si';fb.innerHTML=`<b>¡Muy bien!</b>${p.si}`;document.getElementById('sig').disabled=false;app.querySelectorAll('.fl').forEach(f=>f.classList.add('ver'));}
   else{bs[k].classList.add('mal');bs[k].disabled=true;fb.className='fb no';fb.innerHTML=`<b>Todavía no.</b>${p.no}`;}
 }
 function elegir(k){
@@ -145,9 +208,9 @@ function final(){
   pintarDots(true);
   const pts=estado.filter(e=>e.primera).length, n=casos.length;
   const msg=pts===n?"¡Excelente! Resolvieron todos los casos en el primer intento.":pts>=n-1?"¡Muy bien! Casi todos los casos salieron en el primer intento.":"Lograron resolverlo. Pueden volver a intentarlo para mejorar su puntaje.";
-  app.innerHTML=`<div class="final"><h2>Resultado</h2><div class="pts">${pts} / ${n}</div>
+  app.innerHTML=`<div class="final"><div class="caras">${CARAS.map(f=>f()).join("")}</div><h2>Resultado</h2><div class="pts">${pts} / ${n}</div>
   <p>Casos resueltos en el primer intento. ${msg}</p>
-  <div class="regla">Dos cantidades son <b>directamente proporcionales</b> cuando, al multiplicar una por un número, la otra se multiplica por <b>ese mismo número</b>. No alcanza con que las dos aumenten juntas.</div>
+  <div class="regla">Dos magnitudes relacionadas son <b>directamente proporcionales</b> cuando, al cambiar una, la otra cambia de la misma manera: si una aumenta al <b>doble</b>, la otra también; si una disminuye a la <b>mitad</b>, la otra también. No alcanza con que las dos aumenten juntas.</div>
   <button class="btn pri" id="otra">Volver a intentarlo</button></div>`;
   document.getElementById('otra').onclick=()=>{i=0;estado=casos.map(()=>({intentos:0,resuelta:false,primera:false,elegida:null}));render();};
 }
