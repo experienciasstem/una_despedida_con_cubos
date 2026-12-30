@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Alcanza el papel? · Desafío extra · Experiencias STEM+</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700&display=swap">
+<style>
+:root{--osc:#1D3343;--azul:#035C80;--am:#FFCD02;--gris:#e2e8ed;--ok:#1d7a5f;--okb:#e6f4ee}
+*{box-sizing:border-box}html,body{margin:0;background:transparent;font-family:Archivo,Arial,sans-serif;color:var(--osc)}
+.card{height:500px;border:2px solid var(--osc);border-radius:14px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+header{background:var(--osc);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 22px;height:48px;flex:none}
+h1{font-size:22px;margin:0}h1 small{font-size:15px;font-weight:700;background:var(--am);color:var(--osc);border-radius:20px;padding:3px 11px;margin-right:10px;vertical-align:2px}
+.dots{display:flex;gap:8px;align-items:center;font-weight:700;font-size:16px}.dots svg{display:block}
+#app{flex:1;min-height:0;display:flex}
+.izq{width:46%;background:var(--fondo);padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.dice{display:flex;align-items:center;gap:20px}.dice svg{width:92px;height:92px;flex:none}
+.globo{position:relative;flex:1;margin:0;background:#fff;border:2.5px solid var(--tono);border-radius:16px;padding:11px 15px;font-size:18px;line-height:1.28}
+.globo:before{content:"";position:absolute;left:-10px;top:50%;width:16px;height:16px;margin-top:-9px;background:#fff;border-left:2.5px solid var(--tono);border-bottom:2.5px solid var(--tono);transform:rotate(45deg)}
+.mesa{flex:1;min-height:0;background:#fff;border:2.5px solid var(--tono);border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;align-items:center;justify-content:space-evenly;text-align:center}
+.mesa p{margin:0;font-size:17px;line-height:1.25}.mesa .fila{display:flex;align-items:center;justify-content:center;gap:16px;flex-wrap:wrap}
+.dato{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:16px;font-weight:700}
+.mesa .res{font-weight:700}
+.pz{opacity:0;transform-box:fill-box;transform-origin:center;transform:scale(.3);animation:pop .3s forwards}
+@keyframes pop{to{opacity:1;transform:none}}
+.der{flex:1;min-width:0;padding:14px 20px;display:flex;flex-direction:column;gap:9px}
+.paso{border:2px solid var(--gris);border-radius:12px;padding:8px 14px;display:flex;align-items:center;gap:13px;flex:1 1 0;min-height:0}
+.paso.act{border-color:var(--tono)}.paso.hecho{border-color:var(--ok);background:var(--okb)}.paso.no{opacity:.5}
+.num{flex:none;width:36px;height:36px;border-radius:50%;background:var(--tono);color:#fff;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center}
+.paso.hecho .num{background:var(--ok)}
+.txt{flex:1;min-width:0;font-size:17.5px;line-height:1.2}.txt b{display:block;margin-bottom:5px}
+.campos{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-size:17px}.campos label{display:flex;align-items:center;gap:7px}
+input{font:inherit;font-weight:700;width:82px;height:36px;text-align:center;border:2px solid #9fb0bd;border-radius:8px;color:var(--osc);background:#fff}
+input:disabled{border-color:transparent;background:transparent;opacity:1;-webkit-text-fill-color:var(--osc);width:auto!important;field-sizing:content;padding:0;text-align:left}
+.paso.no input:disabled{border-color:#9fb0bd;width:82px!important}
+.dos input{width:58px}.dos{gap:6px 12px!important;font-size:16px!important}
+.btn{font:inherit;font-weight:700;font-size:16px;border-radius:10px;height:38px;padding:0 15px;cursor:pointer;border:2px solid var(--azul);background:#fff;color:var(--azul);white-space:nowrap;display:inline-flex;align-items:center;gap:7px}
+.btn.pri{background:var(--azul);color:#fff}.btn:disabled{opacity:.4;cursor:default}
+.mm{width:38px;padding:0;justify-content:center;font-size:21px}
+output{font-weight:700;font-size:21px;min-width:26px;text-align:center}
+nav .med{display:flex;gap:8px}.btn.on{background:var(--am);border-color:var(--am);color:var(--osc)}
+.der.calc .paso:not(.act){display:none}.der.calc .paso{flex:none;height:93px}
+.calcu{display:none;flex:1 1 0;min-height:0;border:2px solid var(--osc);border-radius:12px;background:#eef3f6;padding:9px 12px;gap:14px}
+.der.calc .calcu{display:flex}.calcu .vis{width:205px;display:flex;flex-direction:column;gap:9px;justify-content:space-between}
+.calcu .pan{background:#fff;border:2px solid #9fb0bd;border-radius:8px;padding:6px 12px;text-align:right;flex:1;display:flex;flex-direction:column;justify-content:center;overflow:hidden}
+.calcu .cta{font-size:16px;color:#4b6170;min-height:20px;white-space:nowrap}.calcu .tot{font-size:28px;font-weight:700;white-space:nowrap}
+.tec{flex:1;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(4,1fr);gap:6px}
+.tec button{font:inherit;font-weight:700;font-size:19px;border:1.5px solid #b9c7d1;border-radius:8px;background:#fff;color:var(--osc);cursor:pointer;padding:0}
+.tec button:hover{border-color:var(--azul)}.tec .op{background:#d6e8f1}.tec .ig{background:var(--azul);color:#fff}.tec .bo{background:#fde3d3}
+.fb{min-height:64px;border-radius:8px;padding:9px 14px;font-size:16.5px;line-height:1.28;background:#eef3f6;border-left:5px solid var(--azul);display:flex;align-items:center}
+.fb.si{background:var(--okb);border-color:var(--ok)}.fb.casi{background:#fff8d6;border-color:var(--am)}
+nav{display:flex;justify-content:space-between;align-items:center;font-weight:700;font-size:16px}
+:focus-visible{outline:3px solid var(--am);outline-offset:2px}
+.final{flex:1;background:#FFF6CC;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:18px}
+.final h2{font-size:28px;margin:0}.final .caras{display:flex;gap:14px}.final .caras svg{width:92px;height:92px}
+.final p{max-width:760px;font-size:19px;line-height:1.4;margin:0}.final .regla{background:#e3f0f6;border-left:6px solid var(--azul);border-radius:8px;padding:14px 18px;text-align:left}
+@media(max-width:760px){h1{font-size:19px}h1 small{display:none}nav{flex-wrap:wrap;gap:8px}nav .med{order:-1;width:100%;justify-content:center}.dice svg{width:70px;height:70px}.der{padding:12px}.der.calc .paso{height:auto}.paso{flex-wrap:wrap}.txt{flex:1 1 70%}.calcu{flex-direction:column;flex:none}.calcu .vis{width:auto}.tec{grid-template-rows:repeat(4,42px);flex:none}.mesa .fila{flex-wrap:wrap!important}.card{height:auto;min-height:500px}#app{flex-direction:column}.izq{width:100%}.mesa{min-height:220px}.paso{flex:none}}
+@media(prefers-reduced-motion:reduce){.pz{animation:none;opacity:1;transform:none}}
+</style></head><body>
+<div class="card"><header><h1><small>Desafío extra</small>¿Alcanza el papel?</h1><div class="dots" id="dots"></div></header><div id="app"></div></div>
+<script>
+const COL=['#A3245E','#F2B705','#3FA79F','#035C80','#E8743B','#7A5BA8'];
+const cubo=(t,x=0,y=0,k=0)=>{const c=n=>COL[(n+k)%6];return `<g transform="translate(${x} ${y}) scale(${t/58})"><path d="M29 2L56 16L29 31L2 16z" fill="${c(1)}"/><path d="M2 16L29 31V60L2 45z" fill="${c(0)}"/><path d="M56 16L29 31V60L56 45z" fill="${c(2)}"/></g>`};
+let nf=0;
+function cara(bg,piel,atras,frente,ropa,extra=''){const id='c'+(nf++);return `<svg viewBox="0 0 104 104" aria-hidden="true"><defs><clipPath id="${id}"><circle cx="52" cy="52" r="50"/></clipPath></defs><g clip-path="url(#${id})"><rect width="104" height="104" fill="${bg}"/>${atras}<path d="M14 108C14 86 32 80 52 80S90 86 90 108z" fill="${ropa}"/><path d="M43 70h18v12q-9 9-18 0z" fill="${piel}" style="filter:brightness(.92)"/><circle cx="28" cy="52" r="5" fill="${piel}"/><circle cx="76" cy="52" r="5" fill="${piel}"/><ellipse cx="52" cy="50" rx="23" ry="26" fill="${piel}"/>${frente}<circle cx="43.5" cy="52" r="2.9" fill="#2b2320"/><circle cx="60.500" cy="52" r="2.9" fill="#2b2320"/><path d="M39.5 45q4-3 8 0M56.5 45q4-3 8 0" fill="none" stroke="#2b2320" stroke-width="1.8" stroke-linecap="round"/><path d="M52 54q2.6 4-.6 5" fill="none" stroke="#00000045" stroke-width="1.7" stroke-linecap="round"/><path d="M44 63.5q8 8 16 0z" fill="#fff" stroke="#8d3b36" stroke-width="1.7" stroke-linejoin="round"/><circle cx="37" cy="60" r="3.6" fill="#e5675a55"/><circle cx="67" cy="60" r="3.6" fill="#e5675a55"/>${extra}</g></svg>`}
+const corto=c=>`<path d="M28 47C22 18 82 16 76 47C74 40 72 37 69 35C60 38 44 38 35 35C31 38 29 42 28 47z" fill="${c}"/>`;
+const CARAS=[
+ ()=>cara('#FBD5E5','#F0C29C','<path d="M26 44C20 16 84 16 78 44C80 64 86 76 80 90H24C18 76 24 64 26 44z" fill="#4a2c1d"/>','<path d="M28 50C26 22 78 20 76 50C72 40 64 34 56 32C48 40 36 42 28 50z" fill="#4a2c1d"/>','#A3245E'),
+ ()=>cara('#CFEFEA','#C98F63','',corto('#1f1a1c'),'#F2B705'),
+ ()=>cara('#D5E6F3','#E5AE82','<circle cx="19" cy="58" r="12" fill="#8a5528"/><circle cx="85" cy="58" r="12" fill="#8a5528"/><circle cx="27" cy="49" r="4" fill="#A3245E"/><circle cx="77" cy="49" r="4" fill="#A3245E"/>','<path d="M28 48C24 18 80 18 76 48C72 36 62 32 52 26C42 32 32 36 28 48z" fill="#8a5528"/>','#035C80','<g fill="none" stroke="#153244" stroke-width="2"><circle cx="43" cy="52" r="7.5"/><circle cx="61" cy="52" r="7.5"/><path d="M50.5 51h3"/></g>'),
+ ()=>cara('#FFE3CC','#EFC09A','',corto('#a8622c'),'#3FA79F')];
+
+const TAM={g:{n:'grande',pl:'grandes',l:20,px:60},m:{n:'mediano',pl:'medianos',l:15,px:47},p:{n:'pequeño',pl:'pequeños',l:10,px:34}};
+const LAM=60,AL=3600,TONO=['#A3245E','#0E6F67','#035C80'],FONDO=['#FDEBF3','#E2F5F2','#E3F0F6'];
+const casos=[
+ {pide:[['g',2]],dice:'Queremos hacer <b>2 cubos grandes</b>. En la escuela hay láminas de papel de <b>60 × 60 cm</b>. ¿Cuántas necesitamos?'},
+ {pide:[['m',4]],dice:'¡Nosotros vamos a hacer <b>4 cubos medianos</b>! ¿Cuántas láminas de <b>60 × 60 cm</b> tenemos que pedir?'},
+ {pide:[['g',3],['p',3]],dice:'¡Nuestro móvil lleva <b>3 cubos grandes</b> y <b>3 pequeños</b>! ¿Cuántas láminas de <b>60 × 60 cm</b> usamos?'}];
+const fmt=n=>n.toString().replace(/\B(?=(\d{3})+$)/g,'.'),pl=(n,s,p)=>n===1?s:p;
+const area=c=>c.pide.reduce((s,[t,n])=>s+n*6*TAM[t].l**2,0),need=c=>Math.ceil(area(c)/AL);
+const app=document.getElementById('app'),$=id=>document.getElementById(id);
+let i=0,paso=0,lam=1,cortes=0;
+const TIJ='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.500 15.500M14.500 14.500L20 20M8.500 8.500L12 12"/></svg>';
+function dots(fin){$('dots').innerHTML=casos.map((_,k)=>{const h=fin||k<i||(k===i&&paso>2);return `<svg width="28" height="30" aria-hidden="true">${h?cubo(28,0,0,k):`<g transform="scale(.48)" fill="none" stroke="${k===i?'#FFCD02':'#8a99a5'}" stroke-width="4" stroke-linejoin="round"><path d="M29 2L56 16V45L29 60L2 45V16zM2 16L29 31L56 16M29 31V60"/></g>`}</svg>`}).join('')+`<span>${fin?casos.length:i+1}/${casos.length}</span>`}
+function cubosDib(c){return `<div class="fila">${c.pide.map(([t,n])=>`<div class="dato"><svg width="${n*(TAM[t].px+6)}" height="${TAM[t].px*1.09}" aria-hidden="true">${Array.from({length:n},(_,k)=>cubo(TAM[t].px,k*(TAM[t].px+6),0,k)).join('')}</svg><span>${n} ${pl(n,TAM[t].n,TAM[t].pl)}</span></div>`).join('')}</div>`}
+function hojasDib(c){return `<div class="fila">${c.pide.map(([t])=>{const l=TAM[t].l*3;return `<div class="dato"><svg width="${l+4}" height="${l+4}" aria-hidden="true"><rect x="2" y="2" width="${l}" height="${l}" fill="${COL[t==='p'?4:1]}" stroke="#1D3343" stroke-width="1.5"/></svg><span>Hoja: ${TAM[t].l} × ${TAM[t].l} cm</span></div>`}).join('')}<div class="dato"><svg width="184" height="104" viewBox="0 0 184 184" style="width:104px" aria-hidden="true"><rect x="2" y="2" width="180" height="180" fill="#f4efe2" stroke="#1D3343" stroke-width="3"/></svg><span>Lámina: 60 × 60 cm</span></div></div>`}
+function mesaInicial(){const c=casos[i];$('mesa').innerHTML=`<p><b>Para armar:</b></p>${cubosDib(c)}${hojasDib(c)}`}
+function cortar(n){const c=casos[i],hj=[];let d=0;const lay=Array.from({length:n},()=>[]);let k=0,falta=[];
+ c.pide.forEach(([t,q])=>{const l=TAM[t].l,f=LAM/l,cap=f*f;let r=q*6;while(r>0&&k<n){const u=Math.min(r,cap);for(let j=0;j<u;j++)lay[k].push([j%f*l,Math.floor(j/f)*l,l]);r-=u;k++}if(r>0)falta.push(`${r} ${pl(r,'hoja','hojas')} de ${l} × ${l} cm`)});
+ const s=Math.min(n<3?200:146,Math.floor((470-(n-1)*10)/n)),e=s/64;
+ $('mesa').innerHTML=`<div class="fila" style="gap:10px;flex-wrap:nowrap">${lay.map((L,q)=>`<svg width="${s}" height="${s}" viewBox="-2 -2 64 64" role="img" aria-label="Lámina ${q+1}: ${L.length} hojas cortadas"><rect width="60" height="60" fill="#f4efe2" stroke="#1D3343" stroke-width="1"/>${L.map(([x,y,l],z)=>`<rect class="pz" style="animation-delay:${(d+=.035).toFixed(2)}s" x="${x+.5}" y="${y+.5}" width="${l-1}" height="${l-1}" rx=".6" fill="${COL[(z+q*2)%6]}"/>`).join('')}</svg>`).join('')}</div><p class="res" id="res"></p>`;
+ const usadas=k,res=$('res');
+ if(falta.length){res.textContent='Faltan '+falta.join(' y ')+'.';return -1}
+ if(n>need(c)){res.textContent=`¡Alcanza! Pero ${n-usadas===1?'una lámina quedó':(n-usadas)+' láminas quedaron'} sin usar.`;return 1}
+ res.textContent='¡Salieron todas las hojas!';return 0}
+const BOM='<svg width="19" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21.500h4M12 2.500a6.500 6.500 0 0 0-4 11.600c.8.700 1 1.300 1 2.400h6c0-1.100.2-1.700 1-2.400a6.500 6.500 0 0 0-4-11.600z"/></svg>';
+const CAL='<svg width="18" height="20" viewBox="0 0 22 24" fill="none" stroke="currentColor" stroke-width="2.200" stroke-linecap="round" aria-hidden="true"><rect x="2" y="2" width="18" height="20" rx="3"/><path d="M6 7h10M6.500 12.500h.1M11 12.500h.1M15.500 12.500h.1M6.500 17h.1M11 17h.1M15.500 17h.1"/></svg>';
+let np=0,cta='',foco=null;
+function seis(px,k){return Array.from({length:6},(_,j)=>`<rect x="${j%3*(px+3)}" y="${Math.floor(j/3)*(px+3)}" width="${px}" height="${px}" rx="1.500" fill="${COL[(j+k)%6]}"/>`).join('')}
+function pistaHojas(){const c=casos[i];$('mesa').innerHTML=`<div class="fila" style="gap:14px 18px;align-items:flex-end;flex-wrap:nowrap;zoom:${[1.9,1.5,1.05][i]}">${c.pide.map(([t,n])=>Array.from({length:n},(_,k)=>`<div class="dato"><svg width="${TAM[t].px}" height="${TAM[t].px*1.09}" aria-hidden="true">${cubo(TAM[t].px,0,0,k)}</svg><svg width="57" height="37" aria-hidden="true">${seis(17,k)}</svg><span style="font-size:14.5px;white-space:nowrap">6 hojas</span></div>`).join('')).join('')}</div>`}
+function pistaArea(){const c=casos[i];$('mesa').innerHTML=`<div class="fila" style="gap:34px;align-items:flex-end">${c.pide.map(([t],q)=>{const l=TAM[t].l,e=c.pide.length>1?7.5:l===20?9:11,w=l*e;let g='';for(let x=1;x<l;x++)g+=`M${x*e} 0V${w}M0 ${x*e}H${w}`;return `<div class="dato"><svg width="${w+64}" height="${w+4}" role="img" aria-label="Hoja de ${l} por ${l} centímetros dividida en centímetros cuadrados"><g transform="translate(62 2)"><rect width="${w}" height="${w}" fill="${q?'#F6C6AC':'#FBE08A'}"/><path d="${g}" stroke="#1D3343" stroke-width=".6" opacity=".55"/><rect width="${w}" height="${w}" fill="none" stroke="#1D3343" stroke-width="2"/></g><text x="54" y="${w/2+7}" text-anchor="end" font-size="17" font-weight="700" fill="#1D3343">${l} cm</text></svg><span style="padding-left:62px">${l} cm</span></div>`}).join('')}</div><p>Cada cuadradito es <b>1 cm²</b>.</p>`}
+function pistaLamina(){const c=casos[i],s=c.pide.length>1?190:210;$('mesa').innerHTML=`<div class="fila" style="gap:24px;flex-wrap:nowrap">${c.pide.map(([t],q)=>{const l=TAM[t].l,f=LAM/l;return `<div class="dato"><svg width="${s}" height="${s}" viewBox="-1 -1 62 62" aria-hidden="true"><rect width="60" height="60" fill="#f4efe2" stroke="#1D3343"/>${Array.from({length:f*f},(_,z)=>`<rect x="${z%f*l+.6}" y="${Math.floor(z/f)*l+.6}" width="${l-1.2}" height="${l-1.2}" fill="${q?'#F6C6AC':'#FBE08A'}" stroke="#1D3343" stroke-width=".35" stroke-dasharray="1.200 .8"/><text x="${z%f*l+l/2}" y="${Math.floor(z/f)*l+l/2+l*.13}" text-anchor="middle" font-size="${l*.36}" font-weight="700" fill="#1D3343">${z+1}</text>`).join('')}</svg><span>Entran ${f*f} hojas ${c.pide.length>1?`de ${l} cm`:'en una lámina'}</span></div>`}).join('')}</div>`}
+function pista(){const c=casos[i],p=c.pide,dos=p.length>1,ll=t=>TAM[t].l;let L;
+ if(paso===0)L=[[pistaHojas,dos?'Cuenten por separado: los cubos grandes usan hojas de 20 cm y los pequeños, de 10 cm. Cada cubo lleva 6.':`Miren el dibujo: cada cubo lleva 6 hojas. ¿Cuántas hacen falta para los ${p[0][1]}?`],[pistaHojas,dos?'Multipliquen 3 × 6 para los grandes y 3 × 6 para los pequeños.':`Multipliquen la cantidad de cubos por 6: ${p[0][1]} × 6.`]];
+ else if(paso===2)L=[[pistaArea,`Primero calculen el área de una hoja: lado × lado. ${dos?'Son dos tamaños: 20 × 20 y 10 × 10.':`Es ${ll(p[0][0])} × ${ll(p[0][0])}.`}`],[pistaArea,dos?'Multipliquen cada área por 18 hojas. Después, sumen los dos resultados.':`Ahora multipliquen el área de una hoja por la cantidad de hojas: ${ll(p[0][0])} × ${ll(p[0][0])} × ${p[0][1]*6}.`]];
+ else L=[[pistaLamina,dos?'Cuenten cuántas hojas de cada tamaño entran en una lámina. Ustedes necesitan 18 y 18.':`En una lámina entran ${(LAM/ll(p[0][0]))**2} hojas. Ustedes necesitan ${p[0][1]*6}. ¿Alcanza con una?`],[pistaLamina,dos?'Las 18 hojas de 20 cm llenan 2 láminas, porque 18 ÷ 9 = 2. ¿Y las 18 de 10 cm?':`Una lámina da ${(LAM/ll(p[0][0]))**2} hojas y dos dan el doble. ¿Con cuántas llegan a ${p[0][1]*6}?`]];
+ const [d,t]=L[np%2];d();fb(`<b>Pista ${np%2+1} de 2:</b> ${t}`);np++}
+function evalua(x){const t=x.match(/\d+|[+−×÷]/g)||[];if(!t.length||/\D$/.test(x))return NaN;const n=[+t[0]],o=[];for(let k=1;k<t.length;k+=2){const v=+t[k+1];if(t[k]==='×')n.push(n.pop()*v);else if(t[k]==='÷')n.push(n.pop()/v);else{o.push(t[k]);n.push(v)}}return o.reduce((s,q,k)=>q==='+'?s+n[k+1]:s-n[k+1],n[0])}
+let tot='0';
+function verCal(){$('cta').textContent=cta.replace(/([+−×÷])/g,' $1 ').replace(/\d+/g,fmt)||' ';$('cta').style.fontSize=cta.length>13?'13px':'';$('tot').textContent=tot;$('usar').disabled=paso===1||paso>2||!/^[\d.]+$/.test(tot)||tot==='0'}
+function tecla(k){if(k==='C'){cta='';tot='0'}else if(k==='⌫')cta=cta.slice(0,-1);
+ else if(k==='='){const v=evalua(cta);if(!isFinite(v)){tot='Revisen la cuenta'}else{const r=Math.round(v*100)/100;const [e,d]=String(Math.abs(r)).split('.');tot=(r<0?'−':'')+fmt(e)+(d?','+d:'')}}
+ else if(/\d/.test(k)){if(cta.length<20&&!/\d{6}$/.test(cta))cta+=k}else if(cta){cta=/[+−×÷]$/.test(cta)?cta.slice(0,-1)+k:cta.length<20?cta+k:cta}
+ $('tot').style.fontSize=tot.length>10?'18px':'';verCal()}
+function usar(){const c=[...document.querySelectorAll('.paso.act input')];const d=foco&&c.includes(foco)?foco:c.find(x=>!x.value)||c[0];if(d){d.value=tot;const s=c.find(x=>!x.value);foco=null;(s||$('b'+paso)).focus()}}
+function abrirCal(){const o=$('der').classList.toggle('calc');$('bc').classList.toggle('on',o);$('bc').setAttribute('aria-expanded',o)}
+function fb(t,c=''){const f=$('fb');f.className='fb '+c;f.innerHTML='<span>'+t+'</span>'}
+function render(){const c=casos[i];paso=0;lam=1;cortes=0;dots();
+ app.innerHTML=`<div class="izq" style="--tono:${TONO[i]};--fondo:${FONDO[i]}"><div class="dice">${CARAS[i]()}<p class="globo">${c.dice}</p></div><div class="mesa" id="mesa"></div></div>
+ <div class="der" id="der" style="--tono:${TONO[i]}">
+ <div class="paso" id="p0"><span class="num">1</span><div class="txt"><b>¿Cuántas hojas necesitan? Cada cubo lleva 6.</b><div class="campos ${c.pide.length>1?'dos':''}">${c.pide.map(([t],k)=>`<label>${c.pide.length>1?'De '+TAM[t].l+' cm:':''}<input id="h${k}" inputmode="numeric" autocomplete="off" aria-label="Cantidad de hojas de ${TAM[t].l} por ${TAM[t].l} centímetros"> hojas</label>`).join('')}</div></div><button class="btn pri" id="b0">Comprobar</button></div>
+ <div class="paso" id="p1"><span class="num">2</span><div class="txt"><b>¿Cuántas láminas usarían?</b><div class="campos"><button class="btn mm" id="me" aria-label="Una lámina menos">−</button><output id="lam" aria-live="polite">1</output><button class="btn mm" id="ma" aria-label="Una lámina más">+</button></div></div><button class="btn pri" id="b1">${TIJ}Cortar</button></div>
+ <div class="paso" id="p2"><span class="num">3</span><div class="txt"><b>¿Cuántos cm² ocupan todas las hojas?</b><div class="campos"><label><input id="a" style="width:104px" inputmode="numeric" autocomplete="off" aria-label="Centímetros cuadrados de papel en total"> cm²</label></div></div><button class="btn pri" id="b2">Comprobar</button></div>
+ <div class="calcu" role="group" aria-label="Calculadora"><div class="vis"><div class="pan" aria-live="polite"><div class="cta" id="cta"></div><div class="tot" id="tot">0</div></div><button class="btn" id="usar" style="justify-content:center">Usar resultado</button></div><div class="tec">${[...'789÷C456×⌫123−'].map(k=>`<button data-k="${k}" class="${'÷×−'.includes(k)?'op':'C⌫'.includes(k)?'bo':''}" aria-label="${({'÷':'dividido','×':'por','−':'menos','C':'borrar todo','⌫':'borrar el último'})[k]||k}">${k}</button>`).join('')}<button data-k="=" class="ig" style="grid-row:3/5;grid-column:5" aria-label="igual">=</button><button data-k="0" style="grid-column:1/4">0</button><button data-k="+" class="op" aria-label="más">+</button></div></div>
+ <div class="fb" id="fb" role="status" aria-live="polite"></div>
+ <nav><button class="btn" id="ant" ${i?'':'disabled'}>← Anterior</button><div class="med"><button class="btn" id="bp">${BOM}Pista</button><button class="btn" id="bc" aria-expanded="false">${CAL}Calculadora</button></div><button class="btn pri" id="sig" disabled>${i<casos.length-1?'Siguiente →':'Terminar'}</button></nav></div>`;
+ mesaInicial();fb('Hagan las cuentas en una hoja borrador y escriban acá los resultados.');
+ np=0;cta='';tot='0';foco=null;$('bp').onclick=pista;$('bc').onclick=abrirCal;$('usar').onclick=usar;app.querySelectorAll('.tec button').forEach(b=>b.onclick=()=>tecla(b.dataset.k));app.querySelectorAll('input').forEach(x=>x.addEventListener('focus',()=>foco=x));verCal();
+ $('b0').onclick=v0;$('b1').onclick=v2;$('b2').onclick=v1;
+ $('me').onclick=()=>{lam=Math.max(1,lam-1);$('lam').textContent=lam};$('ma').onclick=()=>{lam=Math.min(5,lam+1);$('lam').textContent=lam};
+ app.querySelectorAll('input').forEach(x=>x.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();(paso===0?v0:v1)()}});
+ $('ant').onclick=()=>{i--;render()};$('sig').onclick=()=>{if(i<casos.length-1){i++;render()}else final()};act()}
+function act(){if(paso<3)setTimeout(verCal);[0,1,2].forEach(k=>{const p=$('p'+k);p.className='paso '+(k<paso?'hecho':k===paso?'act':'no');p.querySelectorAll('input,button').forEach(x=>{x.disabled=k!==paso;if(k<paso&&x.id==='b'+k)x.style.display='none'})})}
+const val=id=>{const s=$(id).value.replace(/[.\s]/g,'');return /^\d+$/.test(s)?+s:NaN};
+function v0(){const c=casos[i],v=c.pide.map((_,k)=>val('h'+k));
+ if(v.some(isNaN))return fb('Escriban la cantidad de hojas con números.','casi');
+ const m=c.pide.findIndex(([t,n],k)=>v[k]!==n*6);
+ if(m>=0){const [t,n]=c.pide[m];$('h'+m).focus();return fb(`Revisen las hojas de ${TAM[t].l} cm: son ${n} cubos y cada uno se arma con 6 hojas.`,'casi')}
+ paso=1;np=0;act();mesaInicial();fb('¡Bien! ¿Cuántas de esas hojas entran en una lámina? Elijan cuántas láminas usarían y corten para comprobarlo.','si');$('ma').focus()}
+function v1(){const c=casos[i],v=val('a'),A=area(c);
+ if(isNaN(v))return fb('Escriban los cm² con números.','casi');
+ if(v!==A){const una=c.pide.some(([t])=>v===TAM[t].l**2);return fb(una?'Esa es el área de una sola hoja. ¿Cuántas hojas necesitan en total?':c.pide.length>1?'Calculen por separado las hojas de 20 cm y las de 10 cm. Después, sumen los dos resultados.':`El área de una hoja es ${TAM[c.pide[0][0]].l} × ${TAM[c.pide[0][0]].l}. Multipliquen ese resultado por la cantidad de hojas.`,'casi')}
+ $('a').value=fmt(A);paso=3;act();dots();$('bp').disabled=true;$('bc').disabled=true;$('der').classList.remove('calc');$('bc').classList.remove('on');$('sig').disabled=false;
+ const T=lam*AL;cortar(lam);$('res').textContent=`Usaron ${fmt(A)} cm² y sobraron ${fmt(T-A)} cm².`;
+ fb(`<b>¡Lo lograron!</b> Las ${lam} láminas tienen ${fmt(T)} cm² y las hojas ocupan ${fmt(A)} cm². Sobran ${fmt(T-A)} cm² de papel.`,'si');$('sig').focus()}
+function v2(){const r=cortar(lam);
+ if(r<0)return fb(`Con ${lam} ${pl(lam,'lámina','láminas')} no alcanza. Miren cuántas hojas faltan y prueben con más.`,'casi');
+ if(r>0)return fb('El papel alcanza, pero se puede usar menos. Prueben con menos láminas para no desperdiciar.','casi');
+ paso=2;np=0;act();fb('¡Bien! Salieron todas las hojas. Para terminar, calculen cuántos cm² de papel ocupan.','si');$('a').focus()}
+function final(){dots(true);app.innerHTML=`<div class="final"><div class="caras">${CARAS.slice(0,3).map(f=>f()).join('')}</div><h2>¡Alcanzó el papel para los tres equipos!</h2><p class="regla">Primero averiguaron <b>cuántas hojas</b> entran en cada lámina. Después, multiplicaron el <b>área de una hoja</b> por la <b>cantidad de hojas</b> para saber cuántos cm² de papel usaron. Como las láminas se piden enteras, a veces sobra papel.</p><button class="btn pri" id="otra">Volver a jugar</button></div>`;$('otra').onclick=()=>{i=0;render()}}
+render();
+</script></body></html>

@@ -40,14 +40,17 @@
   .btn.pri{background:var(--azul);color:#fff}
   .pie{display:none}
   @media (max-width:760px){header h1{font-size:22px}table{font-size:16px}th{font-size:14px}.btn{padding:10px 12px;font-size:15px}}
-  @media print{
+  @media print{input::placeholder{color:transparent!important}
     @page{size:A4 landscape;margin:14mm}
     .card{border:none}.acc,.fb{display:none!important}
     header{background:none;color:var(--azul-osc);padding:0 0 6px;border-bottom:2px solid var(--azul-osc)}
     th{background:var(--turq)!important;color:var(--azul-osc);-webkit-print-color-adjust:exact;print-color-adjust:exact}
-    input.n,.eq input{border:1px solid #9aa8b2;background:#fff!important}
+    input.n,input.d,.eq input{border:1px solid #9aa8b2;background:#fff!important}
     .pie{display:block;font-size:12px;color:#5a6b76}
   }
+  .tc{display:flex;align-items:center;gap:12px}.tc svg{flex:none}
+  input.d{font:inherit;font-size:17px;width:100%;min-width:150px;border:2px solid var(--gris);border-radius:9px;padding:7px 11px;color:var(--azul-osc);background:#fff}
+  input.d:focus{outline:none;border-color:var(--azul)}input.d::placeholder{color:#8496a2}
   /* Alto fijo: 500 px */
   @media screen{.card{height:500px;min-height:0}}
   @media screen and (min-width:761px){
@@ -61,6 +64,7 @@
     table{font-size:17px}th{padding:5px 8px;line-height:1.15}td{padding:4px 8px}
     td.t{line-height:1.1}td.t small{font-size:14px}td.fijo{font-size:18px}
     input.n{font-size:17px;padding:4px}
+    tbody tr:not(.tot) td{height:66px}tr.tot td{height:46px}input.n,input.d{height:38px}th{height:36px}
     .acc{grid-row:4}.btn{font-size:16px;padding:7px 18px}
   }
 </style>
@@ -69,12 +73,12 @@
 <div class="card">
   <header><h1>Calculamos los materiales necesarios</h1></header>
   <div class="body">
-    <p class="intro">Completen la tabla a partir del diseño de su equipo. Después, toquen <b>Comprobar</b> para revisar los cálculos.</p>
+    <p class="intro">Registren acá la idea de su equipo. Después, toquen <b>Comprobar</b> para revisar los cálculos.</p>
     <label class="eq">Equipo: <input id="equipo" type="text" placeholder="Nombre del equipo"></label>
     <div class="wrap">
     <table>
       <thead><tr>
-        <th>Tamaño del cubo</th><th>Cantidad de cubos</th><th>Hojas por cubo</th><th>Total de hojas</th><th>Superficie de una hoja (cm²)</th><th>Superficie total de papel (cm²)</th>
+        <th style="width:23%">Tamaño del cubo</th><th style="width:14%">Cantidad de cubos</th><th>¿Dónde los van a poner?</th><th style="width:13%">Hojas por cubo</th><th style="width:14%">Total de hojas</th>
       </tr></thead>
       <tbody id="tb"></tbody>
     </table>
@@ -92,13 +96,15 @@
 const filas=[{k:"g",n:"Grande",m:"20 × 20 cm",lado:20},{k:"m",n:"Mediano",m:"15 × 15 cm",lado:15},{k:"p",n:"Pequeño",m:"10 × 10 cm",lado:10}];
 const tb=document.getElementById('tb');
 const inp=(id,lab)=>`<input class="n" id="${id}" inputmode="numeric" autocomplete="off" aria-label="${lab}">`;
-filas.forEach(f=>{
-  tb.insertAdjacentHTML('beforeend',`<tr><td class="t">${f.n}<small>${f.m}</small></td>
-  <td>${inp(f.k+'c','Cantidad de cubos '+f.n)}</td><td class="fijo">6</td>
-  <td>${inp(f.k+'h','Total de hojas '+f.n)}</td><td>${inp(f.k+'s','Superficie de una hoja '+f.n)}</td><td>${inp(f.k+'t','Superficie total '+f.n)}</td></tr>`);
+const COL=['#A3245E','#F2B705','#3FA79F','#035C80','#E8743B','#7A5BA8'];
+const cubo=(t,x=0,y=0,k=0)=>{const c=n=>COL[(n+k)%6];return `<g transform="translate(${x} ${y}) scale(${t/58})"><path d="M29 2L56 16L29 31L2 16z" fill="${c(1)}"/><path d="M2 16L29 31V60L2 45z" fill="${c(0)}"/><path d="M56 16L29 31V60L56 45z" fill="${c(2)}"/></g>`};
+filas.forEach((f,i)=>{const px=[46,37,27][i];
+  tb.insertAdjacentHTML('beforeend',`<tr><td class="t"><div class="tc"><svg width="50" height="${px*1.09}" aria-hidden="true">${cubo(px,(50-px)/2,0,i)}</svg><span>${f.n}<small>Hoja de ${f.m}</small></span></div></td>
+  <td>${inp(f.k+'c','Cantidad de cubos '+f.n)}</td><td><input class="d" id="${f.k}d" type="text" maxlength="60" autocomplete="off" placeholder="${['Ej.: colgados del techo','Ej.: sobre las mesas','Ej.: en la puerta'][i]}" aria-label="Dónde van a poner los cubos: ${f.n}"></td><td class="fijo">6</td>
+  <td>${inp(f.k+'h','Total de hojas '+f.n)}</td></tr>`);
 });
-tb.insertAdjacentHTML('beforeend',`<tr class="tot"><td class="t">Total</td><td>${inp('Tc','Total de cubos')}</td><td class="nada">—</td>
-<td>${inp('Th','Total de hojas de todos los tamaños')}</td><td class="nada">—</td><td>${inp('Tt','Superficie total de papel')}</td></tr>`);
+tb.insertAdjacentHTML('beforeend',`<tr class="tot"><td class="t">Total</td><td>${inp('Tc','Total de cubos')}</td><td class="nada">—</td><td class="nada">—</td>
+<td>${inp('Th','Total de hojas de todos los tamaños')}</td></tr>`);
 const $=id=>document.getElementById(id);
 const num=id=>{const v=$(id).value.replace(/\./g,'').replace(',','.').trim();return v===''?null:Number(v)};
 const todos=[...document.querySelectorAll('input.n')];
@@ -107,31 +113,28 @@ function marcar(id,ok){$(id).classList.toggle('bien',ok);$(id).classList.toggle(
 $('comprobar').onclick=()=>{
   todos.forEach(i=>i.classList.remove('bien','mal'));
   const pistas=new Set(); let falta=false, todoBien=true;
-  let sc=0,sh=0,st=0, filasOk=true;
+  let sc=0,sh=0, filasOk=true;
   filas.forEach(f=>{
-    const c=num(f.k+'c'),h=num(f.k+'h'),s=num(f.k+'s'),t=num(f.k+'t');
+    const c=num(f.k+'c'),h=num(f.k+'h');
     if(c===null){falta=true;filasOk=false;return;}
-    const eh=c*6, es=f.lado*f.lado, et=eh*es; sc+=c; sh+=eh; st+=et;
-    if(h===null||s===null||t===null) falta=true;
+    const eh=c*6; sc+=c; sh+=eh;
+    if(h===null) falta=true;
     if(h!==null){const ok=h===eh;marcar(f.k+'h',ok);if(!ok){todoBien=false;pistas.add('Para el total de hojas, multipliquen la cantidad de cubos por 6.');}}
-    if(s!==null){const ok=s===es;marcar(f.k+'s',ok);if(!ok){todoBien=false;pistas.add('La superficie de una hoja es lado × lado. Por ejemplo, la hoja grande mide 20 cm × 20 cm.');}}
-    if(t!==null){const ok=(h!==null&&t===h*(s??es))||t===et;marcar(f.k+'t',ok&&t===et);if(t!==et){todoBien=false;pistas.add('La superficie total de cada tamaño es el total de hojas × la superficie de una hoja.');}}
   });
   if(filasOk){
-    const tc=num('Tc'),th=num('Th'),tt=num('Tt');
-    if(tc===null||th===null||tt===null) falta=true;
+    const tc=num('Tc'),th=num('Th');
+    if(tc===null||th===null) falta=true;
     if(tc!==null){marcar('Tc',tc===sc);if(tc!==sc){todoBien=false;pistas.add('En la fila Total, sumen los resultados de los tres tamaños.');}}
     if(th!==null){marcar('Th',th===sh);if(th!==sh){todoBien=false;pistas.add('En la fila Total, sumen los resultados de los tres tamaños.');}}
-    if(tt!==null){marcar('Tt',tt===st);if(tt!==st){todoBien=false;pistas.add('En la fila Total, sumen los resultados de los tres tamaños.');}}
   }
   const fb=$('fb');
   if(!filasOk){fb.className='fb no';fb.innerHTML='<b>Primero completen la cantidad de cubos de cada tamaño.</b> Si no van a usar algún tamaño, escriban 0.';return;}
-  if(todoBien&&!falta){fb.className='fb si';fb.innerHTML=`<b>¡Los cálculos están bien!</b> Necesitan ${sh} hojas en total y ${st.toLocaleString('es-AR')} cm² de papel. Registren los resultados en sus bitácoras.`;return;}
+  if(todoBien&&!falta){fb.className='fb si';fb.innerHTML=`<b>¡Los cálculos están bien!</b> Necesitan ${sh} hojas en total. Registren los resultados en sus bitácoras.`;return;}
   let html=todoBien?'<b>Lo que completaron está bien.</b> Todavía faltan algunos casilleros.':'<b>Revisen los casilleros marcados en rojo.</b>';
   if(pistas.size) html+='<ul>'+[...pistas].map(p=>'<li>'+p+'</li>').join('')+'</ul>';
   fb.className='fb no'; fb.innerHTML=html;
 };
-$('borrar').onclick=()=>{todos.forEach(i=>{i.value='';i.classList.remove('bien','mal');});$('equipo').value='';$('fb').className='fb';};
+$('borrar').onclick=()=>{todos.forEach(i=>{i.value='';i.classList.remove('bien','mal');});document.querySelectorAll('input.d').forEach(i=>i.value='');$('equipo').value='';$('fb').className='fb';};
 $('imprimir').onclick=()=>window.print();
 </script>
 </body>
