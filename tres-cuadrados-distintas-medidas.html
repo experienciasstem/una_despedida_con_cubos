@@ -34,7 +34,8 @@
   .acc{display:flex;flex-direction:column;gap:10px;margin-top:4px}
   .btn{font:inherit;font-weight:700;font-size:17px;border-radius:10px;padding:11px 16px;cursor:pointer;border:2px solid var(--azul);background:#fff;color:var(--azul)}
   .btn.pri{background:var(--azul);color:#fff}
-  .aviso{font-size:16px;line-height:1.4;color:#4c5d6a;min-height:22px}
+  .aviso b{color:#1D3343}.aviso .cp{color:#a3245e;font-weight:700}.aviso .ca{color:#035C80;font-weight:700}
+  .aviso{font-size:17px;line-height:1.4;color:#4c5d6a;min-height:22px}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
   @keyframes pop{0%{background:#fff4c2}100%{background:transparent}}
   #fig text,.celdas,.etqP,.etqA,.relleno{pointer-events:none}
@@ -81,7 +82,9 @@
 const LADOS=[3,6,9], U=24, BASE=270, GAP=44;
 const $=id=>document.getElementById(id);
 const fig=$('fig');
-let est=LADOS.map(()=>({p:false,a:false})), ultimo=null;
+const nada=()=>LADOS.map(()=>({p:false,a:false}));
+// est: valores ya encontrados (tabla) · vis: lo que se ve en el dibujo (un cuadrado por vez)
+let est=nada(), vis=nada(), ultimo=null;
 
 // posiciones x de cada cuadrado, centradas en el viewBox
 const anchoTotal=LADOS.reduce((s,l)=>s+l*U,0)+GAP*(LADOS.length-1);
@@ -90,7 +93,7 @@ let xs=[], x=(620-anchoTotal)/2; LADOS.forEach(l=>{xs.push(x); x+=l*U+GAP;});
 function dibujar(){
   let s='';
   LADOS.forEach((l,i)=>{
-    const W=l*U, x=xs[i], y=BASE-W, e=est[i];
+    const W=l*U, x=xs[i], y=BASE-W, e=vis[i];
     s+=`<g>`;
     // interior
     s+=`<rect class="relleno" x="${x}" y="${y}" width="${W}" height="${W}" fill="${e.a?'#e3f0f6':'#ffffff'}"/>`;
@@ -133,24 +136,28 @@ function tabla(){
   $('tb').innerHTML=h;
 }
 
-function marcar(i,t,silencio){
-  est[i][t]=true; ultimo={i,t};
+let todos=false;
+function marcar(i,t){
+  // al tocar otro cuadrado, se borra el anterior; también después de “Ver los 3 a la vez”
+  if(todos||vis.some((v,k)=>k!==i&&(v.p||v.a))) vis=nada();
+  todos=false;
+  est[i][t]=true; vis[i][t]=true; ultimo={i,t};
   const l=LADOS[i];
-  if(!silencio) $('aviso').textContent = t==='p'
-    ? `Perímetro del cuadrado de ${l} cm: 4 × ${l} cm = ${4*l} cm.`
-    : `Área del cuadrado de ${l} cm: ${l} cm × ${l} cm = ${l*l} cm².`;
+  $('aviso').innerHTML=`<b>Cuadrado de ${l} cm de lado</b>`
+    +(vis[i].p?`<div class="cp">Perímetro: 4 × ${l} cm = ${4*l} cm</div>`:'')
+    +(vis[i].a?`<div class="ca">Área: ${l} cm × ${l} cm = ${l*l} cm²</div>`:'');
   const foco=document.activeElement&&document.activeElement.classList.contains('hit')?{i,t}:null;
   dibujar(); tabla();
   if(foco){const el=fig.querySelector(`.hit[data-i="${i}"][data-t="${t}"]`); if(el) el.focus();}
 }
 
 $('todos').onclick=()=>{
-  est=LADOS.map(()=>({p:true,a:true})); ultimo=null;
+  est=LADOS.map(()=>({p:true,a:true})); vis=LADOS.map(()=>({p:true,a:true})); todos=true; ultimo=null;
   $('aviso').textContent='Ahí están los tres cuadrados con su perímetro y su área. Compárenlos.';
   dibujar(); tabla();
 };
 $('reiniciar').onclick=()=>{
-  est=LADOS.map(()=>({p:false,a:false})); ultimo=null; $('aviso').textContent='';
+  est=nada(); vis=nada(); todos=false; ultimo=null; $('aviso').textContent='';
   dibujar(); tabla();
 };
 dibujar(); tabla();
